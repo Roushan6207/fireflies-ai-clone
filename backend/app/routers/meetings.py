@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import or_, desc
 
 from app.database import get_db
-from app.models.meeting import Meeting, MeetingParticipant
-from app.schemas.meeting import MeetingResponse, MeetingListItem, ParticipantResponse
+from app.models.meeting import Meeting, MeetingParticipant, MeetingStatus
+from app.schemas.meeting import MeetingResponse, MeetingListItem, ParticipantResponse, MeetingCreate, MeetingUpdate
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
 
@@ -115,3 +115,47 @@ def get_meeting(meeting_id: int, db: Session = Depends(get_db)):
         audio_url=meeting.audio_url,
         created_at=meeting.created_at,
     )
+
+
+@router.post("", response_model=MeetingResponse)
+def create_meeting(payload: MeetingCreate, db: Session = Depends(get_db)):
+    """Create a new meeting."""
+    meeting = Meeting(
+        title=payload.title,
+        date=payload.date,
+        duration_seconds=payload.duration_seconds,
+        source=payload.source,
+        host_id=payload.host_id,
+        status=MeetingStatus.READY
+    )
+    db.add(meeting)
+    db.commit()
+    db.refresh(meeting)
+    return get_meeting(meeting.id, db)
+
+
+@router.put("/{meeting_id}", response_model=MeetingResponse)
+def update_meeting(meeting_id: int, payload: MeetingUpdate, db: Session = Depends(get_db)):
+    """Update a meeting's metadata."""
+    meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    update_data = payload.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(meeting, key, value)
+    
+    db.commit()
+    return get_meeting(meeting.id, db)
+
+
+@router.delete("/{meeting_id}")
+def delete_meeting(meeting_id: int, db: Session = Depends(get_db)):
+    """Delete a meeting and all its cascaded data."""
+    meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    db.delete(meeting)
+    db.commit()
+    return {"status": "success"}

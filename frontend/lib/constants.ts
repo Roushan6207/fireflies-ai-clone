@@ -35,27 +35,13 @@ export const SOURCE_LABELS: Record<MeetingSource, { label: string; color: string
 // Speaker color palette for transcript display
 // ---------------------------------------------------------------------------
 
-export const SPEAKER_COLORS: string[] = [
-  "#7C3AED", // purple
-  "#3B73FF", // blue
-  "#E82A73", // pink
-  "#10B981", // green
-  "#F59E0B", // amber
-  "#6366F1", // indigo
-  "#EC4899", // rose
-  "#14B8A6", // teal
-];
-
-/**
- * Map a speaker name to a consistent color from the palette.
- */
-export function getSpeakerColor(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return SPEAKER_COLORS[Math.abs(hash) % SPEAKER_COLORS.length];
-}
+export const SPEAKER_COLORS: Record<string, string> = {
+  "Alex Johnson": "bg-blue-500 text-blue-50",
+  "Sarah Chen": "bg-purple-500 text-purple-50",
+  "Marcus Williams": "bg-emerald-500 text-emerald-50",
+  "Priya Patel": "bg-amber-500 text-amber-50",
+  "Tom Reynolds": "bg-rose-500 text-rose-50",
+};
 
 // ---------------------------------------------------------------------------
 // Misc

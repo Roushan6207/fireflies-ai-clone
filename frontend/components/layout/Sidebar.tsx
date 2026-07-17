@@ -25,7 +25,6 @@ import {
   Bell,
   ChevronDown,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/shared/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -58,23 +57,30 @@ function SidebarNavItem({ label, href, icon, badge, isActive }: SidebarNavItemPr
       href={href}
       id={`nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
       className={cn(
-        "sidebar-nav-item group",
-        isActive && "active"
+        "group relative flex items-center gap-3 px-3 py-2.5 mx-2 rounded-xl transition-all duration-200",
+        isActive 
+          ? "bg-[var(--interactive-secondary)] text-[var(--text-primary)]" 
+          : "text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]"
       )}
     >
+      {/* Floating Active Indicator */}
+      {isActive && (
+        <div className="absolute left-0 w-[4px] h-[60%] bg-[var(--gradient-brand)] rounded-r-full shadow-[var(--shadow-brand)] transition-all duration-300" />
+      )}
+
       <Icon
         size={18}
-        strokeWidth={isActive ? 2.2 : 1.8}
+        strokeWidth={isActive ? 2 : 1.75}
         className={cn(
-          "flex-shrink-0 transition-colors duration-150",
+          "flex-shrink-0 transition-colors duration-200",
           isActive
-            ? "text-[var(--text-primary)]"
-            : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
+            ? "text-[var(--color-brand-purple)]"
+            : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
         )}
       />
-      <span className="flex-1 text-sm">{label}</span>
+      <span className={cn("flex-1 text-[14px] font-medium tracking-tight")}>{label}</span>
       {badge && (
-        <span className="badge-coming-soon hidden group-hover:inline-block lg:inline-block">
+        <span className="badge-coming-soon hidden group-hover:inline-block lg:inline-block shadow-sm">
           {badge}
         </span>
       )}
@@ -91,16 +97,16 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <aside className="sidebar border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/95 backdrop-blur-xl" aria-label="Main navigation">
       {/* ── Logo ────────────────────────────────────────────── */}
-      <div className="flex items-center px-4 h-16 border-b border-[var(--border-default)]">
+      <div className="flex items-center px-6 h-[72px]">
         <Logo showText size="sm" />
       </div>
 
       {/* ── Primary Navigation ──────────────────────────────── */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2 space-y-0.5">
+      <nav className="flex-1 overflow-y-auto py-2 space-y-1 custom-scrollbar">
         {/* Section label */}
-        <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+        <p className="px-5 mt-2 mb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
           Workspace
         </p>
 
@@ -113,9 +119,9 @@ export function Sidebar() {
         ))}
 
         {/* Divider */}
-        <div className="my-4 border-t border-[var(--border-default)]" />
+        <div className="my-5 mx-4 border-t border-[var(--border-subtle)]" />
 
-        <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+        <p className="px-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
           Account
         </p>
 
@@ -129,33 +135,36 @@ export function Sidebar() {
       </nav>
 
       {/* ── User Profile ────────────────────────────────────── */}
-      <div className="border-t border-[var(--border-default)] p-3">
+      <div className="p-4 border-t border-[var(--border-subtle)] bg-gradient-to-b from-transparent to-[var(--bg-base)]">
         <button
           id="user-profile-button"
           className={cn(
-            "flex items-center gap-2.5 w-full rounded-lg px-2 py-2",
-            "hover:bg-[var(--interactive-secondary)]",
-            "transition-colors duration-150 group text-left"
+            "flex items-center gap-3 w-full rounded-xl px-2.5 py-2.5",
+            "hover:bg-[var(--bg-card-hover)] hover:shadow-sm border border-transparent hover:border-[var(--border-subtle)]",
+            "transition-all duration-200 group text-left"
           )}
           aria-label="User profile menu"
         >
-          <Avatar className="w-8 h-8 flex-shrink-0">
+          <Avatar className="w-9 h-9 flex-shrink-0 ring-2 ring-[var(--border-subtle)] group-hover:ring-[var(--border-brand)] transition-all">
             <AvatarImage src={DEFAULT_USER_AVATAR} alt={DEFAULT_USER_NAME} />
-            <AvatarFallback className="text-xs bg-[var(--interactive-primary)] text-white">
+            <AvatarFallback className="text-[11px] font-bold bg-[var(--interactive-primary)] text-white">
               {getInitials(DEFAULT_USER_NAME)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-[var(--text-primary)] truncate leading-tight">
+            <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-[image:var(--gradient-brand)] transition-colors">
               {DEFAULT_USER_NAME}
             </p>
-            <p className="text-[11px] text-[var(--text-muted)] truncate">
-              Free Plan
-            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+              <p className="text-[11px] font-medium text-[var(--text-muted)] truncate">
+                Pro Plan
+              </p>
+            </div>
           </div>
           <ChevronDown
             size={14}
-            className="text-[var(--text-muted)] group-hover:text-[var(--text-secondary)] transition-colors flex-shrink-0"
+            className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors flex-shrink-0"
           />
         </button>
       </div>

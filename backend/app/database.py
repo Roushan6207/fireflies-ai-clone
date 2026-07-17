@@ -36,3 +36,9 @@ def create_tables():
     # Import all models so SQLAlchemy discovers them before create_all
     from app.models import user, meeting, transcript, summary  # noqa: F401
     Base.metadata.create_all(bind=engine)
+
+    # Automatic startup repair for legacy/invalid enum data
+    from sqlalchemy import text
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE meetings SET source = 'OTHER' WHERE source NOT IN ('ZOOM', 'GOOGLE_MEET', 'TEAMS', 'UPLOAD', 'OTHER') OR source IS NULL;"))
+        conn.execute(text("UPDATE meetings SET status = 'READY' WHERE status NOT IN ('PROCESSING', 'READY', 'FAILED') OR status IS NULL;"))

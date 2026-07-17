@@ -12,6 +12,10 @@ import type {
   ActionItem,
   SearchResult,
   MeetingFilters,
+  MeetingCreate,
+  MeetingUpdate,
+  ActionItemCreate,
+  ActionItemUpdateText,
 } from "@/types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -31,10 +35,24 @@ const apiClient: AxiosInstance = axios.create({
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    const message =
-      (error.response?.data as { detail?: string })?.detail ??
-      error.message ??
-      "An unknown error occurred";
+    let message = "An unknown error occurred";
+    
+    if (error.response?.data) {
+      const data = error.response.data as any;
+      if (typeof data.detail === "string") {
+        message = data.detail;
+      } else if (Array.isArray(data.detail)) {
+        // Handle FastAPI validation error arrays
+        message = data.detail.map((err: any) => `${err.loc?.join('.')} ${err.msg}`).join(", ");
+      } else if (data.message) {
+        message = data.message;
+      } else {
+        message = JSON.stringify(data);
+      }
+    } else if (error.message) {
+      message = error.message;
+    }
+
     return Promise.reject(new Error(message));
   }
 );
@@ -58,6 +76,20 @@ export const meetingsApi = {
   get: async (id: number): Promise<Meeting> => {
     const { data } = await apiClient.get<Meeting>(`/meetings/${id}`);
     return data;
+  },
+
+  create: async (payload: MeetingCreate): Promise<Meeting> => {
+    const { data } = await apiClient.post<Meeting>("/meetings", payload);
+    return data;
+  },
+
+  update: async (id: number, payload: MeetingUpdate): Promise<Meeting> => {
+    const { data } = await apiClient.put<Meeting>(`/meetings/${id}`, payload);
+    return data;
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await apiClient.delete(`/meetings/${id}`);
   },
 };
 
@@ -98,11 +130,41 @@ export const summariesApi = {
     itemId: number,
     isCompleted: boolean
   ): Promise<ActionItem> => {
-    const { data } = await apiClient.patch<ActionItem>(
+    const { data } = await apiClient.put<ActionItem>(
       `/meetings/${meetingId}/action-items/${itemId}`,
       { is_completed: isCompleted }
     );
     return data;
+  },
+
+  createActionItem: async (
+    meetingId: number,
+    payload: ActionItemCreate
+  ): Promise<ActionItem> => {
+    const { data } = await apiClient.post<ActionItem>(
+      `/meetings/${meetingId}/action-items`,
+      payload
+    );
+    return data;
+  },
+
+  updateActionItem: async (
+    meetingId: number,
+    itemId: number,
+    payload: ActionItemUpdateText
+  ): Promise<ActionItem> => {
+    const { data } = await apiClient.put<ActionItem>(
+      `/meetings/${meetingId}/action-items/${itemId}`,
+      payload
+    );
+    return data;
+  },
+
+  deleteActionItem: async (
+    meetingId: number,
+    itemId: number
+  ): Promise<void> => {
+    await apiClient.delete(`/meetings/${meetingId}/action-items/${itemId}`);
   },
 };
 

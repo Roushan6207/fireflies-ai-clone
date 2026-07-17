@@ -66,6 +66,36 @@ export interface ActionItem {
   created_at: string;
 }
 
+export interface MeetingCreate {
+  title: string;
+  date: string;
+  duration_seconds: number;
+  source: MeetingSource;
+  host_id: number;
+}
+
+export interface MeetingUpdate {
+  title?: string;
+  date?: string;
+  duration_seconds?: number;
+  source?: MeetingSource;
+  status?: MeetingStatus;
+}
+
+export interface ActionItemCreate {
+  text: string;
+  assignee_name: string;
+  due_date?: string;
+  is_completed?: boolean;
+}
+
+export interface ActionItemUpdateText {
+  text?: string;
+  assignee_name?: string;
+  due_date?: string;
+  is_completed?: boolean;
+}
+
 // ---------------------------------------------------------------------------
 // Search
 // ---------------------------------------------------------------------------

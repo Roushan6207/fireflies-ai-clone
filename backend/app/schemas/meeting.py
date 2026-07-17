@@ -3,6 +3,7 @@
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict
+from app.models.meeting import MeetingSource, MeetingStatus
 
 
 class ParticipantResponse(BaseModel):
@@ -18,11 +19,19 @@ class MeetingBase(BaseModel):
     title: str
     date: datetime
     duration_seconds: int
-    source: str
+    source: MeetingSource
 
 
 class MeetingCreate(MeetingBase):
     host_id: int
+
+
+class MeetingUpdate(BaseModel):
+    title: Optional[str] = None
+    date: Optional[datetime] = None
+    duration_seconds: Optional[int] = None
+    source: Optional[MeetingSource] = None
+    status: Optional[MeetingStatus] = None
 
 
 class MeetingListItem(BaseModel):
@@ -33,8 +42,8 @@ class MeetingListItem(BaseModel):
     title: str
     date: datetime
     duration_seconds: int
-    status: str
-    source: str
+    status: MeetingStatus
+    source: MeetingSource
     host_name: Optional[str] = None
     participant_count: int = 0
     participants: list[ParticipantResponse] = []

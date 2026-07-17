@@ -1,0 +1,191 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, Mic, Users, Sparkles } from "lucide-react";
+import Link from "next/link";
+
+import { useMeetingData } from "@/hooks/useMeetingData";
+import { MediaPlayer } from "./MediaPlayer";
+import { TranscriptPanel } from "./TranscriptPanel";
+import { SummaryPanel } from "./SummaryPanel";
+import { ActionItemsPanel } from "./ActionItemsPanel";
+
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface MeetingWorkspaceProps {
+  meetingId: number;
+}
+
+export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
+  const { meeting, transcript, summary, actionItems, loading, error } = useMeetingData(meetingId);
+
+  // Player Sync State
+  const [currentTime, setCurrentTime] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-7xl mx-auto">
+        {/* Header Skeleton */}
+        <div className="flex items-center gap-4">
+          <Skeleton className="w-10 h-10 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="w-64 h-8" />
+            <Skeleton className="w-40 h-4" />
+          </div>
+        </div>
+        
+        {/* Workspace Layout Skeleton */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 flex flex-col gap-6">
+            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-[500px] rounded-xl" />
+          </div>
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-80 rounded-xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!meeting) {
+    return (
+      <div className="text-center py-20">
+        <h2 className="text-xl font-semibold text-[var(--text-primary)]">Meeting not found</h2>
+        <Link href="/meetings" className="text-[var(--brand-primary)] hover:underline mt-2 inline-block">
+          Return to Dashboard
+        </Link>
+      </div>
+    );
+  }
+
+  const handleSeek = (time: number) => {
+    setCurrentTime(time);
+    setIsPlaying(true); // Auto-play on seek for better UX
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in w-full h-[calc(100vh-var(--navbar-height)-2rem)] flex flex-col">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0 px-2">
+        <div className="flex items-center gap-4">
+          <Link
+            href="/meetings"
+            className="p-2 rounded-full hover:bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+              {meeting.title}
+            </h1>
+            <p className="text-sm text-[var(--text-muted)] mt-1">
+              {new Date(meeting.date).toLocaleDateString("en-US", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+              {" • "}
+              {meeting.source.replace("_", " ").toUpperCase()}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Workspace Layout - 3 Columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
+        
+        {/* Left Column: Transcript (3 cols) */}
+        <div className="lg:col-span-3 flex flex-col h-full bg-[var(--bg-card)] rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden transition-all hover:border-[var(--border-strong)]">
+          {transcript && transcript.length > 0 ? (
+            <TranscriptPanel
+              transcript={transcript}
+              currentTime={currentTime}
+              onSeek={handleSeek}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)] text-sm p-8 text-center space-y-3">
+              <div className="w-12 h-12 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center border border-[var(--border-subtle)]">
+                <Mic className="w-5 h-5 opacity-50" />
+              </div>
+              <div>
+                <p className="font-semibold text-[var(--text-primary)]">No Transcript</p>
+                <p className="text-xs mt-1">Transcription is not available for this meeting.</p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Center Column: Player & Participants (6 cols) */}
+        <div className="lg:col-span-6 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
+          <MediaPlayer
+            durationSeconds={meeting.duration_seconds}
+            currentTime={currentTime}
+            isPlaying={isPlaying}
+            onTimeUpdate={setCurrentTime}
+            onPlayPause={setIsPlaying}
+          />
+
+          {/* Premium Participants Panel */}
+          <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm">
+            <div className="p-4 border-b border-[var(--border-subtle)] flex items-center gap-2 bg-[var(--surface-sunken)]">
+              <Users className="w-4 h-4 text-[var(--interactive-primary)]" />
+              <h3 className="font-semibold text-sm text-[var(--text-primary)]">Participants</h3>
+              <span className="ml-auto text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                {meeting.participants ? meeting.participants.length : 0}
+              </span>
+            </div>
+            <div className="p-5">
+              {meeting.participants && meeting.participants.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {meeting.participants.map((p) => (
+                    <div key={p.id} className="group flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--interactive-secondary)] hover:shadow-sm transition-all duration-200">
+                      <div className="w-10 h-10 rounded-full bg-[var(--interactive-secondary)] text-[var(--interactive-primary)] flex items-center justify-center font-bold text-sm shadow-inner group-hover:scale-105 transition-transform">
+                        {p.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{p.name}</p>
+                        {p.email && <p className="text-xs text-[var(--text-muted)] truncate">{p.email}</p>}
+                      </div>
+                      {p.is_host && (
+                        <div className="px-2 py-1 rounded-md bg-[var(--interactive-secondary)] border border-[var(--border-brand)]">
+                          <span className="text-[9px] uppercase font-bold text-[var(--interactive-primary)] tracking-wider">Host</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-6 text-[var(--text-muted)] space-y-2">
+                  <Users className="w-8 h-8 opacity-20" />
+                  <p className="text-sm font-medium text-[var(--text-primary)]">No Participants</p>
+                  <p className="text-xs">No participants were recorded.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: AI Analysis (3 cols) */}
+        <div className="lg:col-span-3 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
+          {summary ? (
+            <SummaryPanel summary={summary} />
+          ) : (
+            <div className="glass-card flex flex-col items-center justify-center p-8 text-center border-dashed rounded-2xl h-48">
+              <div className="w-10 h-10 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center mb-3">
+                <Sparkles className="w-5 h-5 text-[var(--text-muted)] opacity-50" />
+              </div>
+              <h3 className="font-semibold text-sm text-[var(--text-primary)]">AI Summary</h3>
+              <p className="text-xs text-[var(--text-muted)] mt-1">Summary generation pending or unavailable.</p>
+            </div>
+          )}
+          
+          <ActionItemsPanel meetingId={meeting.id} initialItems={actionItems} />
+        </div>
+      </div>
+    </div>
+  );
+}

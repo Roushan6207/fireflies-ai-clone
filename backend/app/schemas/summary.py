@@ -32,3 +32,17 @@ class ActionItemResponse(BaseModel):
 class ActionItemUpdate(BaseModel):
     """Payload for toggling action item completion state."""
     is_completed: bool
+
+
+class ActionItemUpdateText(BaseModel):
+    text: Optional[str] = None
+    assignee_name: Optional[str] = None
+    due_date: Optional[date] = None
+    is_completed: Optional[bool] = None
+
+
+class ActionItemCreate(BaseModel):
+    text: str
+    assignee_name: str
+    due_date: Optional[date] = None
+    is_completed: bool = False

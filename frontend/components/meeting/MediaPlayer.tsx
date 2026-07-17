@@ -1,0 +1,125 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { Play, Pause, Volume2, Maximize } from "lucide-react";
+
+interface MediaPlayerProps {
+  durationSeconds: number;
+  currentTime: number;
+  isPlaying: boolean;
+  onTimeUpdate: React.Dispatch<React.SetStateAction<number>>;
+  onPlayPause: (playing: boolean) => void;
+}
+
+export function MediaPlayer({
+  durationSeconds,
+  currentTime,
+  isPlaying,
+  onTimeUpdate,
+  onPlayPause,
+}: MediaPlayerProps) {
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  // Simulated playback since we don't have real audio files
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isPlaying) {
+      interval = setInterval(() => {
+        onTimeUpdate((prev: number) => {
+          if (prev >= durationSeconds) {
+            onPlayPause(false);
+            return durationSeconds;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isPlaying, durationSeconds, onTimeUpdate, onPlayPause]);
+
+  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!progressRef.current) return;
+    const rect = progressRef.current.getBoundingClientRect();
+    const percent = (e.clientX - rect.left) / rect.width;
+    const newTime = Math.floor(percent * durationSeconds);
+    onTimeUpdate(Math.max(0, Math.min(newTime, durationSeconds)));
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    const h = Math.floor(m / 60);
+    if (h > 0) {
+      return `${h}:${(m % 60).toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    }
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const progressPercent = durationSeconds > 0 ? (currentTime / durationSeconds) * 100 : 0;
+
+  return (
+    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm">
+      {/* Video/Audio dummy visualizer */}
+      <div className="h-56 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-base)] relative flex items-center justify-center overflow-hidden">
+        <div className="flex gap-1.5 items-center h-16 z-10">
+          {/* Simple animated bars to simulate audio when playing */}
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+            <div
+              key={i}
+              className="w-2.5 rounded-full bg-[var(--interactive-primary)] opacity-90 shadow-[var(--shadow-brand)] transition-all duration-150"
+              style={{
+                height: isPlaying ? `${Math.random() * 80 + 20}%` : "15%",
+              }}
+            />
+          ))}
+        </div>
+        
+        {/* Decorative Grid */}
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNykiLz48L3N2Zz4=')] opacity-50 mix-blend-overlay pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)] to-transparent pointer-events-none" />
+      </div>
+
+      {/* Controls */}
+      <div className="p-4 space-y-4 bg-[var(--bg-card)] border-t border-[var(--border-subtle)]">
+        {/* Progress Bar */}
+        <div
+          ref={progressRef}
+          className="h-1.5 w-full bg-[var(--bg-elevated)] rounded-full cursor-pointer relative group flex items-center"
+          onClick={handleProgressClick}
+        >
+          <div
+            className="absolute left-0 h-full bg-[var(--gradient-brand)] rounded-full transition-all duration-100 ease-linear"
+            style={{ width: `${progressPercent}%` }}
+          />
+          <div
+            className="absolute w-3.5 h-3.5 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)] opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-1/2"
+            style={{ left: `${progressPercent}%` }}
+          />
+        </div>
+
+        {/* Buttons */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-5">
+            <button
+              onClick={() => onPlayPause(!isPlaying)}
+              className="w-11 h-11 rounded-full gradient-bg text-white flex items-center justify-center hover:scale-105 transition-transform shadow-[var(--shadow-brand)] focus:outline-none"
+            >
+              {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 ml-1 fill-current" />}
+            </button>
+            <div className="text-[13px] font-medium font-mono text-[var(--text-primary)]">
+              {formatTime(currentTime)} <span className="text-[var(--text-muted)] mx-1">/</span> <span className="text-[var(--text-secondary)]">{formatTime(durationSeconds)}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+            <button className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus:outline-none">
+              <Volume2 className="w-4 h-4" />
+            </button>
+            <button className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus:outline-none">
+              <Maximize className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
