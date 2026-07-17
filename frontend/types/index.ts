@@ -1,0 +1,124 @@
+/**
+ * Shared TypeScript types for the Fireflies.ai Clone.
+ * These mirror the backend Pydantic schemas.
+ */
+
+// ---------------------------------------------------------------------------
+// Core Domain Types
+// ---------------------------------------------------------------------------
+
+export type MeetingStatus = "processing" | "ready" | "failed";
+
+export type MeetingSource = "zoom" | "google_meet" | "teams" | "upload" | "other";
+
+export interface Participant {
+  id: number;
+  name: string;
+  email?: string;
+  is_host: boolean;
+}
+
+export interface MeetingListItem {
+  id: number;
+  title: string;
+  date: string; // ISO 8601
+  duration_seconds: number;
+  status: MeetingStatus;
+  source: MeetingSource;
+  host_name?: string;
+  participant_count: number;
+  participants: Participant[];
+}
+
+export interface Meeting extends MeetingListItem {
+  audio_url?: string;
+  created_at: string;
+}
+
+export interface TranscriptEntry {
+  id: number;
+  meeting_id: number;
+  speaker_name: string;
+  speaker_id?: number;
+  text: string;
+  start_time: number; // seconds
+  end_time: number;
+  sequence: number;
+}
+
+export interface Summary {
+  id: number;
+  meeting_id: number;
+  overview: string;
+  key_points: string[];
+  decisions: string[];
+  created_at: string;
+}
+
+export interface ActionItem {
+  id: number;
+  meeting_id: number;
+  text: string;
+  assignee_name: string;
+  assignee_id?: number;
+  due_date?: string; // YYYY-MM-DD
+  is_completed: boolean;
+  created_at: string;
+}
+
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
+
+export interface SearchResult {
+  query: string;
+  meetings: Array<{
+    id: number;
+    title: string;
+    date: string;
+    match_type: "title";
+  }>;
+  transcript_hits: Array<{
+    meeting_id: number;
+    speaker_name: string;
+    text_snippet: string;
+    start_time: number;
+    match_type: "transcript";
+  }>;
+  total: number;
+}
+
+// ---------------------------------------------------------------------------
+// UI State Types
+// ---------------------------------------------------------------------------
+
+export type SortOption = "recency" | "date" | "duration" | "title";
+
+export interface MeetingFilters {
+  q?: string;
+  sort: SortOption;
+  source?: MeetingSource;
+}
+
+export type Theme = "dark" | "light" | "system";
+
+// ---------------------------------------------------------------------------
+// Sidebar Navigation
+// ---------------------------------------------------------------------------
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: string; // Lucide icon name
+  badge?: string; // e.g. "Coming Soon"
+  isActive?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// API Response wrappers
+// ---------------------------------------------------------------------------
+
+export interface ApiError {
+  detail: string;
+  status: number;
+}

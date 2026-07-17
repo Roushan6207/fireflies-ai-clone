@@ -1,0 +1,35 @@
+# -----------------------------------------------------------------------------
+# OS & Editor Files
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -----------------------------------------------------------------------------
+# Backend (FastAPI / Python)
+# -----------------------------------------------------------------------------
+backend/venv/
+backend/env/
+backend/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+backend/.env
+# Note: backend/fireflies.db is NOT ignored because reviewers need the seeded data.
+
+# -----------------------------------------------------------------------------
+# Frontend (Next.js / Node)
+# -----------------------------------------------------------------------------
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
