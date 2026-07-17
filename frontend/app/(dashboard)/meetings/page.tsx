@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function MeetingsPage() {
   return (
-    <div className="space-y-6 animate-fade-in max-w-6xl mx-auto">
+    <div className="space-y-6 animate-fade-in max-w-none">
       <MeetingsList />
     </div>
   );

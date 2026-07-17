@@ -58,15 +58,15 @@ export function MediaPlayer({
   const progressPercent = durationSeconds > 0 ? (currentTime / durationSeconds) * 100 : 0;
 
   return (
-    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm">
+    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm hover:border-[var(--border-strong)] transition-all group">
       {/* Video/Audio dummy visualizer */}
-      <div className="h-56 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-base)] relative flex items-center justify-center overflow-hidden">
-        <div className="flex gap-1.5 items-center h-16 z-10">
+      <div className="h-40 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-base)] relative flex items-center justify-center overflow-hidden">
+        <div className="flex gap-2 items-center h-16 z-10">
           {/* Simple animated bars to simulate audio when playing */}
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <div
               key={i}
-              className="w-2.5 rounded-full bg-[var(--interactive-primary)] opacity-90 shadow-[var(--shadow-brand)] transition-all duration-150"
+              className="w-2.5 rounded-full bg-gradient-to-t from-[var(--color-brand-blue)] to-[var(--color-brand-pink)] opacity-90 shadow-[var(--shadow-brand)] transition-all duration-200 ease-in-out"
               style={{
                 height: isPlaying ? `${Math.random() * 80 + 20}%` : "15%",
               }}
@@ -76,23 +76,23 @@ export function MediaPlayer({
         
         {/* Decorative Grid */}
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNykiLz48L3N2Zz4=')] opacity-50 mix-blend-overlay pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)] to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-base)] via-transparent to-[var(--bg-base)] pointer-events-none opacity-40" />
       </div>
 
       {/* Controls */}
-      <div className="p-4 space-y-4 bg-[var(--bg-card)] border-t border-[var(--border-subtle)]">
+      <div className="p-4 space-y-4 bg-[var(--bg-card)] border-t border-[var(--border-subtle)] relative z-10">
         {/* Progress Bar */}
         <div
           ref={progressRef}
-          className="h-1.5 w-full bg-[var(--bg-elevated)] rounded-full cursor-pointer relative group flex items-center"
+          className="h-2 w-full bg-[var(--bg-elevated)] rounded-full cursor-pointer relative group flex items-center shadow-inner"
           onClick={handleProgressClick}
         >
           <div
-            className="absolute left-0 h-full bg-[var(--gradient-brand)] rounded-full transition-all duration-100 ease-linear"
+            className="absolute left-0 h-full bg-[var(--gradient-brand)] rounded-full transition-all duration-100 ease-linear shadow-[0_0_8px_rgba(156,39,176,0.5)]"
             style={{ width: `${progressPercent}%` }}
           />
           <div
-            className="absolute w-3.5 h-3.5 bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.5)] opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-1/2"
+            className="absolute w-4 h-4 bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.8)] opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-1/2 scale-75 group-hover:scale-100 duration-200"
             style={{ left: `${progressPercent}%` }}
           />
         </div>

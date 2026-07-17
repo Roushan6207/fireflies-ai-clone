@@ -118,9 +118,23 @@ export const summariesApi = {
     return data;
   },
 
+  generateSummary: async (meetingId: number): Promise<Summary> => {
+    const { data } = await apiClient.post<Summary>(
+      `/meetings/${meetingId}/generate-summary`
+    );
+    return data;
+  },
+
   getActionItems: async (meetingId: number): Promise<ActionItem[]> => {
     const { data } = await apiClient.get<ActionItem[]>(
       `/meetings/${meetingId}/action-items`
+    );
+    return data;
+  },
+
+  generateActionItems: async (meetingId: number): Promise<ActionItem[]> => {
+    const { data } = await apiClient.post<ActionItem[]>(
+      `/meetings/${meetingId}/generate-action-items`
     );
     return data;
   },
@@ -169,6 +183,20 @@ export const summariesApi = {
 };
 
 // ---------------------------------------------------------------------------
+// Chat
+// ---------------------------------------------------------------------------
+
+export const chatApi = {
+  askAi: async (meetingId: number, query: string): Promise<{ answer: string }> => {
+    const { data } = await apiClient.post<{ answer: string }>(
+      `/meetings/${meetingId}/chat`,
+      { query }
+    );
+    return data;
+  },
+};
+
+// ---------------------------------------------------------------------------
 // Search
 // ---------------------------------------------------------------------------
 
@@ -179,6 +207,17 @@ export const searchApi = {
     );
     return data;
   },
+};
+
+// ---------------------------------------------------------------------------
+// Analytics
+// ---------------------------------------------------------------------------
+
+export const analyticsApi = {
+  getGlobal: async (): Promise<any> => {
+    const { data } = await apiClient.get<any>("/analytics/global");
+    return data;
+  }
 };
 
 export default apiClient;

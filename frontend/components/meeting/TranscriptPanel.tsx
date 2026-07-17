@@ -95,37 +95,39 @@ export function TranscriptPanel({ transcript, currentTime, onSeek }: TranscriptP
               </div>
               
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-3 mb-1">
-                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                <div className="flex items-center gap-3 mb-1.5 px-1">
+                  <span className="text-[13px] font-bold text-[var(--text-primary)]">
                     {entry.speaker_name}
                   </span>
-                  <span className={`text-[11px] font-mono font-medium px-1.5 py-0.5 rounded ${isActive ? 'bg-[var(--interactive-primary)] text-white' : 'bg-[var(--bg-overlay)] text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'}`}>
+                  <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${isActive ? 'bg-[var(--interactive-primary)] text-white border-[var(--interactive-primary)] shadow-[var(--shadow-brand)]' : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-[var(--border-strong)] transition-colors'}`}>
                     {formatTime(entry.start_time)}
                   </span>
                 </div>
-                <p className={`text-[14px] leading-relaxed transition-colors duration-200 ${
-                  isActive ? 'text-[var(--text-primary)] font-medium' : 
-                  isPast ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]'
+                <div className={`relative px-4 py-3 rounded-[20px] rounded-tl-sm transition-colors duration-200 border shadow-sm ${
+                  isActive ? 'bg-[var(--interactive-primary)]/10 border-[var(--interactive-primary)]/30 text-[var(--text-primary)] font-medium' : 
+                  isPast ? 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]' : 'bg-[var(--bg-elevated)] border-transparent text-[var(--text-muted)]'
                 }`}>
-                  {/* Simple text highlighting for search */}
-                  {searchQuery ? (
-                    (() => {
-                      const regex = new RegExp(`(${searchQuery})`, "gi");
-                      const parts = entry.text.split(regex);
-                      return (
-                        <span>
-                          {parts.map((part, i) => 
-                            part.toLowerCase() === searchQuery.toLowerCase() ? 
-                            <mark key={i} className="bg-yellow-500/30 text-[var(--text-primary)] rounded-sm px-1 font-medium">{part}</mark> : 
-                            part
-                          )}
-                        </span>
-                      );
-                    })()
-                  ) : (
-                    entry.text
-                  )}
-                </p>
+                  <p className="text-[14px] leading-relaxed">
+                    {/* Simple text highlighting for search */}
+                    {searchQuery ? (
+                      (() => {
+                        const regex = new RegExp(`(${searchQuery})`, "gi");
+                        const parts = entry.text.split(regex);
+                        return (
+                          <span>
+                            {parts.map((part, i) => 
+                              part.toLowerCase() === searchQuery.toLowerCase() ? 
+                              <mark key={i} className="bg-[var(--color-brand-purple)]/20 text-[var(--text-brand)] rounded-sm px-1 py-0.5 font-bold shadow-sm">{part}</mark> : 
+                              part
+                            )}
+                          </span>
+                        );
+                      })()
+                    ) : (
+                      entry.text
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
           );

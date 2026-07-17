@@ -36,8 +36,8 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
           title={title}
           onMobileMenuToggle={() => setMobileMenuOpen((o) => !o)}
         />
-        <main className="flex-1 p-6" id="main-content" role="main">
-          {children}
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8" id="main-content" role="main">
+          <div className="page-shell">{children}</div>
         </main>
       </div>
     </div>

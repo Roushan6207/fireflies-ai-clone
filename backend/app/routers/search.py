@@ -24,11 +24,11 @@ def global_search(
     Returns matching meetings with relevance context.
     """
     if not q.strip():
-        return {"meetings": [], "transcript_hits": []}
+        return {"meetings": [], "transcript_hits": [], "semantic_hits": []}
 
     search_term = f"%{q}%"
 
-    # Search meetings by title
+    # Search meetings by title (keyword)
     meetings = (
         db.query(Meeting)
         .filter(Meeting.title.ilike(search_term))
@@ -36,7 +36,7 @@ def global_search(
         .all()
     )
 
-    # Search transcript entries
+    # Search transcript entries (keyword)
     transcript_hits = (
         db.query(TranscriptEntry)
         .filter(TranscriptEntry.text.ilike(search_term))
@@ -63,9 +63,19 @@ def global_search(
             "match_type": "transcript",
         })
 
+    # Semantic Search
+    semantic_results = []
+    try:
+        from app.ai.search_service import search_service
+        semantic_hits = search_service.semantic_search(q, limit=10)
+        semantic_results = semantic_hits
+    except ImportError:
+        pass # If chroma fails to load, gracefully degrade to keyword search
+
     return {
         "query": q,
         "meetings": meeting_results,
         "transcript_hits": transcript_results,
-        "total": len(meeting_results) + len(transcript_results),
+        "semantic_hits": semantic_results,
+        "total": len(meeting_results) + len(transcript_results) + len(semantic_results),
     }

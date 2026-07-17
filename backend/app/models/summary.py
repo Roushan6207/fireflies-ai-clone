@@ -25,6 +25,9 @@ class Summary(Base):
     # Stored as JSON array string, exposed as list via property
     _key_points = Column("key_points", Text, nullable=False, default="[]")
     _decisions = Column("decisions", Text, nullable=False, default="[]")
+    _risks = Column("risks", Text, nullable=False, default="[]")
+    _next_steps = Column("next_steps", Text, nullable=False, default="[]")
+    _follow_up_questions = Column("follow_up_questions", Text, nullable=False, default="[]")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships
@@ -46,6 +49,30 @@ class Summary(Base):
     def decisions(self, value: list[str]) -> None:
         self._decisions = json.dumps(value)
 
+    @property
+    def risks(self) -> list[str]:
+        return json.loads(self._risks)
+
+    @risks.setter
+    def risks(self, value: list[str]) -> None:
+        self._risks = json.dumps(value)
+
+    @property
+    def next_steps(self) -> list[str]:
+        return json.loads(self._next_steps)
+
+    @next_steps.setter
+    def next_steps(self, value: list[str]) -> None:
+        self._next_steps = json.dumps(value)
+
+    @property
+    def follow_up_questions(self) -> list[str]:
+        return json.loads(self._follow_up_questions)
+
+    @follow_up_questions.setter
+    def follow_up_questions(self, value: list[str]) -> None:
+        self._follow_up_questions = json.dumps(value)
+
     def __repr__(self) -> str:
         return f"<Summary meeting_id={self.meeting_id}>"
 
@@ -58,6 +85,8 @@ class ActionItem(Base):
     text = Column(Text, nullable=False)
     assignee_name = Column(String(255), nullable=False)
     assignee_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    priority = Column(String(50), nullable=True, default="Medium")
+    confidence = Column(Integer, nullable=True, default=100)
     due_date = Column(Date, nullable=True)
     is_completed = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

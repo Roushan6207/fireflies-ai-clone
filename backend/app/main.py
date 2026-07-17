@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import create_tables
-from app.routers import meetings, transcripts, summaries, search
+from app.routers import meetings, transcripts, summaries, search, analytics
 
 app = FastAPI(
     title="Fireflies.ai Clone API",
@@ -48,6 +48,7 @@ app.include_router(meetings.router, prefix="/api")
 app.include_router(transcripts.router, prefix="/api")
 app.include_router(summaries.router, prefix="/api")
 app.include_router(search.router, prefix="/api")
+app.include_router(analytics.router, prefix="/api")
 
 
 # ---------------------------------------------------------------------------

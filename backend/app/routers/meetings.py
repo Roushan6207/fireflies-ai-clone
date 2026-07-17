@@ -159,3 +159,105 @@ def delete_meeting(meeting_id: int, db: Session = Depends(get_db)):
     db.delete(meeting)
     db.commit()
     return {"status": "success"}
+
+
+from pydantic import BaseModel
+class ChatRequest(BaseModel):
+    query: str
+
+class ChatResponse(BaseModel):
+    answer: str
+
+@router.post("/{meeting_id}/chat", response_model=ChatResponse)
+def ask_ai(meeting_id: int, payload: ChatRequest, db: Session = Depends(get_db)):
+    """Ask AI a question about the meeting."""
+    from app.ai.groq_service import groq_service
+    from app.models.transcript import TranscriptEntry
+
+    entries = db.query(TranscriptEntry).filter(TranscriptEntry.meeting_id == meeting_id).order_by(TranscriptEntry.sequence).all()
+    if not entries:
+        raise HTTPException(status_code=400, detail="No transcript available for chat")
+
+    transcript_text = "\n".join([f"{e.speaker_name}: {e.text}" for e in entries])
+    
+    answer = groq_service.chat(transcript_text, payload.query)
+    return ChatResponse(answer=answer)
+
+
+@router.get("/{meeting_id}/export")
+def export_meeting(meeting_id: int, format: str = Query("txt", enum=["txt", "md"]), db: Session = Depends(get_db)):
+    """Export meeting data in requested format."""
+    from fastapi.responses import PlainTextResponse
+    meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    from app.models.summary import Summary, ActionItem
+    from app.models.transcript import TranscriptEntry
+
+    summary = db.query(Summary).filter(Summary.meeting_id == meeting_id).first()
+    action_items = db.query(ActionItem).filter(ActionItem.meeting_id == meeting_id).all()
+    entries = db.query(TranscriptEntry).filter(TranscriptEntry.meeting_id == meeting_id).order_by(TranscriptEntry.sequence).all()
+
+    content = []
+    if format == "md":
+        content.append(f"# {meeting.title}")
+        content.append(f"**Date:** {meeting.date}")
+        content.append(f"**Duration:** {meeting.duration_formatted}\n")
+        
+        if summary:
+            content.append("## Executive Summary")
+            content.append(summary.overview + "\n")
+            content.append("### Key Points")
+            for kp in summary.key_points:
+                content.append(f"- {kp}")
+            content.append("\n### Decisions")
+            for d in summary.decisions:
+                content.append(f"- {d}")
+            content.append("\n")
+            
+        if action_items:
+            content.append("## Action Items")
+            for item in action_items:
+                status = "[x]" if item.is_completed else "[ ]"
+                content.append(f"- {status} {item.text} (@{item.assignee_name})")
+            content.append("\n")
+            
+        if entries:
+            content.append("## Transcript")
+            for e in entries:
+                content.append(f"**{e.speaker_name}** [{e.start_time}]: {e.text}")
+                
+    else: # txt
+        content.append(f"TITLE: {meeting.title}")
+        content.append(f"DATE: {meeting.date}")
+        content.append(f"DURATION: {meeting.duration_formatted}\n")
+        
+        if summary:
+            content.append("--- SUMMARY ---")
+            content.append(summary.overview + "\n")
+            content.append("KEY POINTS:")
+            for kp in summary.key_points:
+                content.append(f"* {kp}")
+            content.append("\nDECISIONS:")
+            for d in summary.decisions:
+                content.append(f"* {d}")
+            content.append("\n")
+            
+        if action_items:
+            content.append("--- ACTION ITEMS ---")
+            for item in action_items:
+                status = "DONE" if item.is_completed else "TODO"
+                content.append(f"[{status}] {item.text} (Assignee: {item.assignee_name})")
+            content.append("\n")
+            
+        if entries:
+            content.append("--- TRANSCRIPT ---")
+            for e in entries:
+                content.append(f"{e.speaker_name} [{e.start_time}]: {e.text}")
+
+    filename = f"meeting_{meeting_id}.{format}"
+    return PlainTextResponse(
+        "\n".join(content),
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )

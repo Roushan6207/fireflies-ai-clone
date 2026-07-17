@@ -37,8 +37,31 @@ def create_tables():
     from app.models import user, meeting, transcript, summary  # noqa: F401
     Base.metadata.create_all(bind=engine)
 
-    # Automatic startup repair for legacy/invalid enum data
+    # Automatic startup repair for legacy/invalid enum data and migrations
     from sqlalchemy import text
     with engine.begin() as conn:
         conn.execute(text("UPDATE meetings SET source = 'OTHER' WHERE source NOT IN ('ZOOM', 'GOOGLE_MEET', 'TEAMS', 'UPLOAD', 'OTHER') OR source IS NULL;"))
         conn.execute(text("UPDATE meetings SET status = 'READY' WHERE status NOT IN ('PROCESSING', 'READY', 'FAILED') OR status IS NULL;"))
+        
+        # Action Items migration
+        action_items_info = conn.execute(text("PRAGMA table_info(action_items);")).fetchall()
+        columns = [row[1] for row in action_items_info]
+        
+        if "priority" not in columns:
+            conn.execute(text("ALTER TABLE action_items ADD COLUMN priority VARCHAR(50) DEFAULT 'Medium';"))
+        
+        if "confidence" not in columns:
+            conn.execute(text("ALTER TABLE action_items ADD COLUMN confidence INTEGER DEFAULT 100;"))
+
+        # Summaries migration
+        summaries_info = conn.execute(text("PRAGMA table_info(summaries);")).fetchall()
+        summary_columns = [row[1] for row in summaries_info]
+
+        if "risks" not in summary_columns:
+            conn.execute(text("ALTER TABLE summaries ADD COLUMN risks TEXT NOT NULL DEFAULT '[]';"))
+        
+        if "next_steps" not in summary_columns:
+            conn.execute(text("ALTER TABLE summaries ADD COLUMN next_steps TEXT NOT NULL DEFAULT '[]';"))
+            
+        if "follow_up_questions" not in summary_columns:
+            conn.execute(text("ALTER TABLE summaries ADD COLUMN follow_up_questions TEXT NOT NULL DEFAULT '[]';"))

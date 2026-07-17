@@ -22,7 +22,7 @@ const SETTINGS_SECTIONS = [
 
 export default function SettingsPage() {
   return (
-    <div className="space-y-6 animate-fade-in max-w-2xl">
+    <div className="mx-auto max-w-4xl space-y-6 animate-fade-in">
       <div>
         <h2 className="text-2xl font-bold text-[var(--text-primary)]">Settings</h2>
         <p className="text-sm text-[var(--text-secondary)] mt-1">

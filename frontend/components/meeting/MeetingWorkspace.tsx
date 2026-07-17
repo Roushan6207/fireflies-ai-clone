@@ -11,17 +11,38 @@ import { SummaryPanel } from "./SummaryPanel";
 import { ActionItemsPanel } from "./ActionItemsPanel";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { summariesApi } from "@/lib/api";
+import { toast } from "sonner";
+import { ChatPanel } from "./ChatPanel";
 
 interface MeetingWorkspaceProps {
   meetingId: number;
 }
 
 export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
-  const { meeting, transcript, summary, actionItems, loading, error } = useMeetingData(meetingId);
+  const { meeting, transcript, summary, setSummary, actionItems, loading, error } = useMeetingData(meetingId);
 
   // Player Sync State
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  // AI Chat State
+  const [showChat, setShowChat] = useState(false);
+
+  const [generatingSummary, setGeneratingSummary] = useState(false);
+
+  const handleGenerateSummary = async () => {
+    try {
+      setGeneratingSummary(true);
+      const newSummary = await summariesApi.generateSummary(meetingId);
+      setSummary(newSummary);
+      toast.success("AI Summary generated successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to generate AI summary.");
+    } finally {
+      setGeneratingSummary(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -69,37 +90,59 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
   return (
     <div className="space-y-6 animate-fade-in w-full h-[calc(100vh-var(--navbar-height)-2rem)] flex flex-col">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0 px-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 shrink-0 px-2 py-2">
         <div className="flex items-center gap-4">
           <Link
             href="/meetings"
-            className="p-2 rounded-full hover:bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            className="p-2 rounded-full hover:bg-[var(--surface-sunken)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all bg-[var(--bg-card)] border border-[var(--border-subtle)] shadow-sm hover:shadow-md"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">
+            <h1 className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">
               {meeting.title}
             </h1>
-            <p className="text-sm text-[var(--text-muted)] mt-1">
-              {new Date(meeting.date).toLocaleDateString("en-US", {
-                weekday: "long",
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-              {" • "}
-              {meeting.source.replace("_", " ").toUpperCase()}
-            </p>
+            <div className="flex items-center gap-3 mt-1.5 text-sm">
+              <span className="text-[var(--text-muted)] font-medium">
+                {new Date(meeting.date).toLocaleDateString("en-US", {
+                  weekday: "short",
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </span>
+              <span className="w-1 h-1 rounded-full bg-[var(--text-muted)] opacity-50" />
+              <span className="px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-[11px] font-bold uppercase tracking-wider">
+                {meeting.source.replace("_", " ")}
+              </span>
+            </div>
           </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowChat(!showChat)}
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--interactive-secondary)] border border-[var(--border-brand)] text-[var(--text-brand)] hover:bg-[var(--interactive-primary)] hover:text-white rounded-full font-medium transition-all shadow-[var(--shadow-brand)] hover:scale-105"
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Ask AI</span>
+          </button>
+          
+          <a
+            href={`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/meetings/${meeting.id}/export?format=md`}
+            download
+            className="flex items-center gap-2 px-4 py-2 bg-[var(--bg-card)] hover:bg-[var(--bg-card-hover)] border border-[var(--border-default)] hover:border-[var(--border-strong)] rounded-full text-sm font-medium text-[var(--text-primary)] transition-all shadow-sm hover:shadow-md"
+          >
+            Export
+          </a>
         </div>
       </div>
 
       {/* Main Workspace Layout - 3 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
         
-        {/* Left Column: Transcript (3 cols) */}
-        <div className="lg:col-span-3 flex flex-col h-full bg-[var(--bg-card)] rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden transition-all hover:border-[var(--border-strong)]">
+        {/* Left Column: Transcript (4 cols) */}
+        <div className="lg:col-span-4 flex flex-col h-full bg-[var(--bg-card)] rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden transition-all hover:border-[var(--border-strong)] relative">
           {transcript && transcript.length > 0 ? (
             <TranscriptPanel
               transcript={transcript}
@@ -108,7 +151,7 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
             />
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-[var(--text-muted)] text-sm p-8 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center border border-[var(--border-subtle)]">
+              <div className="w-12 h-12 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center border border-[var(--border-subtle)] shadow-inner">
                 <Mic className="w-5 h-5 opacity-50" />
               </div>
               <div>
@@ -119,8 +162,8 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
           )}
         </div>
 
-        {/* Center Column: Player & Participants (6 cols) */}
-        <div className="lg:col-span-6 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
+        {/* Center Column: Player & Participants (5 cols) */}
+        <div className="lg:col-span-5 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
           <MediaPlayer
             durationSeconds={meeting.duration_seconds}
             currentTime={currentTime}
@@ -174,18 +217,40 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
           {summary ? (
             <SummaryPanel summary={summary} />
           ) : (
-            <div className="glass-card flex flex-col items-center justify-center p-8 text-center border-dashed rounded-2xl h-48">
-              <div className="w-10 h-10 rounded-full bg-[var(--bg-elevated)] flex items-center justify-center mb-3">
-                <Sparkles className="w-5 h-5 text-[var(--text-muted)] opacity-50" />
+            <div className="glass-card flex flex-col items-center justify-center p-8 text-center border-dashed border-[var(--border-strong)] rounded-2xl h-64 bg-[var(--bg-card)]">
+              <div className="w-12 h-12 rounded-full bg-[var(--color-brand-purple)]/10 flex items-center justify-center mb-4">
+                <Sparkles className="w-6 h-6 text-[var(--color-brand-purple)]" />
               </div>
-              <h3 className="font-semibold text-sm text-[var(--text-primary)]">AI Summary</h3>
-              <p className="text-xs text-[var(--text-muted)] mt-1">Summary generation pending or unavailable.</p>
+              <h3 className="font-semibold text-[var(--text-primary)] mb-2">AI Summary</h3>
+              <p className="text-sm text-[var(--text-muted)] mb-6 max-w-[200px]">Unlock insights, decisions, and risks instantly.</p>
+              
+              <button 
+                onClick={handleGenerateSummary}
+                disabled={generatingSummary}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-brand text-white font-medium hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {generatingSummary ? (
+                  <>
+                    <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+                    <span>Analyzing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    <span>Generate AI Summary</span>
+                  </>
+                )}
+              </button>
             </div>
           )}
           
           <ActionItemsPanel meetingId={meeting.id} initialItems={actionItems} />
         </div>
       </div>
+
+      {showChat && (
+        <ChatPanel meetingId={meeting.id} onClose={() => setShowChat(false)} />
+      )}
     </div>
   );
 }

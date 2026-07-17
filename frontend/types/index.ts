@@ -52,6 +52,9 @@ export interface Summary {
   overview: string;
   key_points: string[];
   decisions: string[];
+  risks: string[];
+  next_steps: string[];
+  follow_up_questions: string[];
   created_at: string;
 }
 
@@ -61,6 +64,8 @@ export interface ActionItem {
   text: string;
   assignee_name: string;
   assignee_id?: number;
+  priority?: string;
+  confidence?: number;
   due_date?: string; // YYYY-MM-DD
   is_completed: boolean;
   created_at: string;
@@ -114,6 +119,13 @@ export interface SearchResult {
     text_snippet: string;
     start_time: number;
     match_type: "transcript";
+  }>;
+  semantic_hits?: Array<{
+    meeting_id: number;
+    type: string;
+    speaker: string;
+    text: string;
+    score: number;
   }>;
   total: number;
 }

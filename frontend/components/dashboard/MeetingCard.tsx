@@ -29,23 +29,28 @@ export default function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardPr
         
         {/* Left Content */}
         <div className="flex-1 min-w-0">
-          <Link href={`/meetings/${meeting.id}`} className="block focus:outline-none">
-            <h3 className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-[image:var(--gradient-brand)] transition-all truncate leading-tight tracking-tight">
-              {meeting.title}
-            </h3>
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center shadow-[var(--shadow-brand)] flex-shrink-0">
+              <Video className="w-5 h-5 text-white" />
+            </div>
+            <Link href={`/meetings/${meeting.id}`} className="block focus:outline-none flex-1">
+              <h3 className="text-[17px] font-bold text-[var(--text-primary)] group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-[image:var(--gradient-brand)] transition-all truncate leading-tight tracking-tight">
+                {meeting.title}
+              </h3>
+            </Link>
+          </div>
           
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[13px] font-medium text-[var(--text-secondary)]">
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] font-medium text-[var(--text-secondary)]">
             <div className="flex items-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] shadow-sm">
-              <Calendar className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <Calendar className="w-3.5 h-3.5 text-[var(--color-brand-blue)]" />
               <span>{formattedDate}</span>
             </div>
             <div className="flex items-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] shadow-sm">
-              <Clock className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <Clock className="w-3.5 h-3.5 text-[var(--color-brand-purple)]" />
               <span>{durationText}</span>
             </div>
             <div className="flex items-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] shadow-sm">
-              <Video className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+              <Video className="w-3.5 h-3.5 text-[var(--color-brand-pink)]" />
               <span className="capitalize">{meeting.source.replace("_", " ")}</span>
             </div>
             {meeting.host_name && (

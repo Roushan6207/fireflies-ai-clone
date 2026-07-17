@@ -94,36 +94,44 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
   };
 
   return (
-    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm">
-      <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-elevated)]">
-        <h3 className="font-semibold text-sm text-[var(--text-primary)] flex items-center gap-2">
-          <CheckSquare className="w-4 h-4 text-[var(--interactive-primary)]" />
-          Action Items
-        </h3>
+    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm hover:border-[var(--border-strong)] transition-all">
+      <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--surface-sunken)]">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded-md bg-[var(--interactive-secondary)] flex items-center justify-center border border-[var(--border-brand)]">
+            <CheckSquare className="w-3.5 h-3.5 text-[var(--interactive-primary)]" />
+          </div>
+          <h3 className="font-bold text-[14px] text-[var(--text-primary)]">Action Items</h3>
+        </div>
         <button
           onClick={() => setIsAdding(true)}
-          className="p-1.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-md transition-colors text-[var(--text-secondary)] shadow-sm"
+          className="p-1.5 bg-[var(--bg-card)] border border-[var(--border-subtle)] hover:border-[var(--interactive-primary)] hover:bg-[var(--interactive-secondary)] hover:text-[var(--interactive-primary)] rounded-md transition-all text-[var(--text-secondary)] shadow-sm"
           title="Add Action Item"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="p-5 space-y-3">
+      <div className="p-4 space-y-3">
         {items.map((item) => (
           <div
             key={item.id}
-            className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all duration-200 group ${
+            className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all duration-300 group relative ${
               item.is_completed
-                ? "bg-[var(--bg-elevated)]/50 border-transparent opacity-60"
-                : "bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:shadow-sm"
+                ? "bg-[var(--bg-elevated)]/40 border-transparent opacity-60 hover:opacity-80"
+                : "bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--interactive-primary)] hover:shadow-[var(--shadow-brand)] hover:-translate-y-0.5"
             }`}
           >
             <button
               onClick={() => handleToggle(item)}
-              className="mt-0.5 flex-shrink-0 text-[var(--interactive-primary)] focus:outline-none transition-transform active:scale-95"
+              className="mt-0.5 flex-shrink-0 focus:outline-none transition-transform active:scale-90"
             >
-              {item.is_completed ? <CheckSquare className="w-5 h-5 fill-[var(--interactive-secondary)]" /> : <Square className="w-5 h-5 text-[var(--text-muted)] group-hover:text-[var(--interactive-primary)] transition-colors" />}
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                item.is_completed 
+                  ? "bg-[var(--status-success)] border-[var(--status-success)] text-white shadow-[0_0_8px_rgba(16,185,129,0.4)]" 
+                  : "border-[var(--border-strong)] hover:border-[var(--interactive-primary)] text-transparent hover:text-[var(--interactive-primary)]/30"
+              }`}>
+                <Check className="w-3 h-3" strokeWidth={3} />
+              </div>
             </button>
 
             {editingId === item.id ? (
@@ -160,10 +168,25 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
                   <p className={`text-[13px] leading-relaxed transition-all ${item.is_completed ? "line-through text-[var(--text-muted)]" : "text-[var(--text-primary)]"}`}>
                     {item.text}
                   </p>
-                  <div className="mt-2 flex items-center gap-2 text-xs">
-                    <span className={`px-2 py-0.5 rounded-md font-medium tracking-wide ${item.is_completed ? "bg-[var(--bg-card)] text-[var(--text-muted)]" : "bg-[var(--interactive-secondary)] text-[var(--color-brand-purple)] border border-[var(--border-brand)]"}`}>
-                      @{item.assignee_name}
+                  <div className="mt-2.5 flex items-center gap-3 text-xs">
+                    <span className={`flex items-center gap-1.5 px-2 py-1 rounded-md font-medium tracking-wide ${item.is_completed ? "bg-[var(--bg-card)] text-[var(--text-muted)]" : "bg-[var(--interactive-secondary)] text-[var(--color-brand-purple)] border border-[var(--border-brand)] shadow-sm"}`}>
+                      <div className="w-4 h-4 rounded-full bg-[var(--color-brand-purple)] text-white flex items-center justify-center text-[8px] font-bold">
+                        {item.assignee_name.charAt(0).toUpperCase()}
+                      </div>
+                      {item.assignee_name}
                     </span>
+                    
+                    {item.priority && (
+                      <span className={`px-2 py-1 rounded-md font-medium tracking-wide border shadow-sm ${
+                        item.priority.toLowerCase() === 'high' 
+                          ? 'bg-[var(--status-error)]/10 text-[var(--status-error)] border-[var(--status-error)]/20'
+                          : item.priority.toLowerCase() === 'medium'
+                          ? 'bg-[var(--status-warning)]/10 text-[var(--status-warning)] border-[var(--status-warning)]/20'
+                          : 'bg-[var(--status-info)]/10 text-[var(--status-info)] border-[var(--status-info)]/20'
+                      }`}>
+                        {item.priority}
+                      </span>
+                    )}
                   </div>
                 </div>
 

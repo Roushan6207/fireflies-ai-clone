@@ -59,6 +59,7 @@ export function useMeetingData(meetingId: number) {
     meeting,
     transcript,
     summary,
+    setSummary,
     actionItems,
     setActionItems,
     loading,

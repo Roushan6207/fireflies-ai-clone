@@ -30,6 +30,13 @@ import { Logo } from "@/components/shared/Logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { NAV_ITEMS, NAV_BOTTOM_ITEMS, DEFAULT_USER_NAME, DEFAULT_USER_AVATAR } from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 // Lucide icon map
 const ICON_MAP: Record<string, React.ElementType> = {
@@ -136,37 +143,51 @@ export function Sidebar() {
 
       {/* ── User Profile ────────────────────────────────────── */}
       <div className="p-4 border-t border-[var(--border-subtle)] bg-gradient-to-b from-transparent to-[var(--bg-base)]">
-        <button
-          id="user-profile-button"
-          className={cn(
-            "flex items-center gap-3 w-full rounded-xl px-2.5 py-2.5",
-            "hover:bg-[var(--bg-card-hover)] hover:shadow-sm border border-transparent hover:border-[var(--border-subtle)]",
-            "transition-all duration-200 group text-left"
-          )}
-          aria-label="User profile menu"
-        >
-          <Avatar className="w-9 h-9 flex-shrink-0 ring-2 ring-[var(--border-subtle)] group-hover:ring-[var(--border-brand)] transition-all">
-            <AvatarImage src={DEFAULT_USER_AVATAR} alt={DEFAULT_USER_NAME} />
-            <AvatarFallback className="text-[11px] font-bold bg-[var(--interactive-primary)] text-white">
-              {getInitials(DEFAULT_USER_NAME)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 min-w-0">
-            <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-[image:var(--gradient-brand)] transition-colors">
-              {DEFAULT_USER_NAME}
-            </p>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-              <p className="text-[11px] font-medium text-[var(--text-muted)] truncate">
-                Pro Plan
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            id="user-profile-button"
+            className={cn(
+              "flex items-center gap-3 w-full rounded-xl px-2.5 py-2.5",
+              "hover:bg-[var(--bg-card-hover)] hover:shadow-sm border border-transparent hover:border-[var(--border-subtle)]",
+              "transition-all duration-200 group text-left focus:outline-none"
+            )}
+            aria-label="User profile menu"
+          >
+            <Avatar className="w-9 h-9 flex-shrink-0 ring-2 ring-[var(--border-subtle)] group-hover:ring-[var(--border-brand)] transition-all">
+              <AvatarImage src={DEFAULT_USER_AVATAR} alt={DEFAULT_USER_NAME} />
+              <AvatarFallback className="text-[11px] font-bold bg-[var(--interactive-primary)] text-white">
+                {getInitials(DEFAULT_USER_NAME)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-semibold text-[var(--text-primary)] truncate leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-[image:var(--gradient-brand)] transition-colors">
+                {DEFAULT_USER_NAME}
               </p>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                <p className="text-[11px] font-medium text-[var(--text-muted)] truncate">
+                  Pro Plan
+                </p>
+              </div>
             </div>
-          </div>
-          <ChevronDown
-            size={14}
-            className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors flex-shrink-0"
-          />
-        </button>
+            <ChevronDown
+              size={14}
+              className="text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors flex-shrink-0"
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-52 p-2 bg-[var(--bg-card)] border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-modal)] mb-2">
+            <DropdownMenuItem className="p-2 text-[13px] rounded-lg hover:bg-[var(--bg-elevated)] focus:bg-[var(--bg-elevated)] cursor-pointer">
+              Workspace Settings
+            </DropdownMenuItem>
+            <DropdownMenuItem className="p-2 text-[13px] rounded-lg hover:bg-[var(--bg-elevated)] focus:bg-[var(--bg-elevated)] cursor-pointer">
+              Billing & Plans
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="bg-[var(--border-subtle)] my-1" />
+            <DropdownMenuItem className="p-2 text-[13px] text-[var(--status-error)] hover:bg-[var(--status-error)]/10 focus:bg-[var(--status-error)]/10 focus:text-[var(--status-error)] rounded-lg cursor-pointer">
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </aside>
   );
