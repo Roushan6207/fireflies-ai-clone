@@ -97,6 +97,7 @@ def list_meetings(
                 )
                 for p in m.participants
             ],
+            has_transcript=m.has_transcript,
         )
         result.append(item)
     return result
@@ -135,6 +136,7 @@ def get_meeting(meeting_id: int, db: Session = Depends(get_db)):
             )
             for p in meeting.participants
         ],
+        has_transcript=meeting.has_transcript,
         audio_url=meeting.audio_url,
         created_at=meeting.created_at,
     )

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { ArrowLeft, Mic, Users, Sparkles } from "lucide-react";
@@ -123,7 +123,13 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setShowChat(!showChat)}
-            className="flex items-center gap-2 px-4 py-2 bg-[var(--interactive-secondary)] border border-[var(--border-brand)] text-[var(--text-brand)] hover:bg-[var(--interactive-primary)] hover:text-white rounded-full font-medium transition-all shadow-[var(--shadow-brand)] hover:scale-105"
+            disabled={meeting.has_transcript === false}
+            title={meeting.has_transcript === false ? "AI features require a transcript" : ""}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium transition-all ${
+              meeting.has_transcript === false
+                ? "bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed border border-[var(--border-subtle)]"
+                : "bg-[var(--interactive-secondary)] border border-[var(--border-brand)] text-[var(--text-brand)] hover:bg-[var(--interactive-primary)] hover:text-white shadow-[var(--shadow-brand)] hover:scale-105"
+            }`}
           >
             <Sparkles className="w-4 h-4" />
             <span>Ask AI</span>
@@ -215,7 +221,15 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
 
         {/* Right Column: AI Analysis (3 cols) */}
         <div className="md:col-span-1 md:order-3 lg:col-span-3 lg:order-3 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
-          {summary ? (
+          {meeting.has_transcript === false ? (
+            <div className="glass-card flex flex-col items-center justify-center p-8 text-center border-dashed border-[var(--border-strong)] rounded-2xl h-64 bg-[var(--bg-card)] opacity-80">
+              <div className="w-12 h-12 rounded-full bg-red-500/10 flex items-center justify-center mb-4">
+                <Sparkles className="w-6 h-6 text-red-500" />
+              </div>
+              <h3 className="font-semibold text-[var(--text-primary)] mb-2">No Transcript Available</h3>
+              <p className="text-[13px] text-[var(--text-muted)] max-w-[220px]">AI Intelligence features require a transcript to generate insights and action items.</p>
+            </div>
+          ) : summary ? (
             <SummaryPanel summary={summary} />
           ) : (
             <div className="glass-card flex flex-col items-center justify-center p-8 text-center border-dashed border-[var(--border-strong)] rounded-2xl h-64 bg-[var(--bg-card)]">
@@ -245,7 +259,9 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
             </div>
           )}
           
-          <ActionItemsPanel meetingId={meeting.id} initialItems={actionItems} />
+          {meeting.has_transcript !== false && (
+            <ActionItemsPanel meetingId={meeting.id} initialItems={actionItems} />
+          )}
         </div>
       </div>
 

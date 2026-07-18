@@ -50,6 +50,7 @@ class MeetingListItem(BaseModel):
     host_name: Optional[str] = None
     participant_count: int = 0
     participants: list[ParticipantResponse] = []
+    has_transcript: bool = False
 
     @property
     def duration_formatted(self) -> str:

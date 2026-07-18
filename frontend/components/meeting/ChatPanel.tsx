@@ -44,9 +44,9 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 w-[450px] max-w-[calc(100vw-3rem)] max-h-[calc(100vh-6rem)] bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl flex flex-col z-[100] overflow-hidden shadow-[var(--shadow-modal)] animate-fade-up">
+    <div className="fixed bottom-6 right-6 w-[400px] max-w-[calc(100vw-3rem)] h-[550px] max-h-[calc(100vh-6rem)] bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl flex flex-col z-[100] overflow-hidden shadow-[var(--shadow-modal)] animate-fade-up">
       {/* Header */}
-      <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-elevated)] relative">
+      <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-elevated)] relative shrink-0">
         <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--gradient-brand)]" />
         <div className="flex items-center gap-2.5 mt-1">
           <div className="w-8 h-8 rounded-full bg-[var(--interactive-secondary)] flex items-center justify-center">

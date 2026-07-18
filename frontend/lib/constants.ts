@@ -48,6 +48,6 @@ export const SPEAKER_COLORS: Record<string, string> = {
 // ---------------------------------------------------------------------------
 
 export const APP_NAME = "Fireflies";
-export const DEFAULT_USER_NAME = "Alex Johnson";
-export const DEFAULT_USER_EMAIL = "alex@company.com";
+export const DEFAULT_USER_NAME = "Roushan Kumar";
+export const DEFAULT_USER_EMAIL = "roushankumar172911@gmail.com";
 export const DEFAULT_USER_AVATAR = "https://api.dicebear.com/7.x/avataaars/svg?seed=alex";

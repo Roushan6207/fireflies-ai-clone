@@ -34,7 +34,7 @@ import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { DEFAULT_USER_NAME, DEFAULT_USER_AVATAR } from "@/lib/constants";
+import { DEFAULT_USER_NAME, DEFAULT_USER_EMAIL, DEFAULT_USER_AVATAR } from "@/lib/constants";
 import { getInitials } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -399,7 +399,7 @@ export function Navbar({ title = "Meetings", onMobileMenuToggle }: NavbarProps) 
                 {DEFAULT_USER_NAME}
               </span>
               <span className="text-[12px] text-[var(--text-muted)]">
-                alex@company.com
+                {DEFAULT_USER_EMAIL}
               </span>
             </div>
 

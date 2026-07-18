@@ -59,6 +59,11 @@ export default function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardPr
                 <span>Host: {meeting.host_name}</span>
               </div>
             )}
+            {meeting.has_transcript === false && (
+              <div className="flex items-center gap-1.5 bg-red-500/10 px-2.5 py-1 rounded-full border border-red-500/20 shadow-sm text-red-500 font-bold ml-1">
+                <span>No Transcript</span>
+              </div>
+            )}
           </div>
         </div>
 

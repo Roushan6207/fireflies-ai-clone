@@ -28,6 +28,7 @@ export interface MeetingListItem {
   host_name?: string;
   participant_count: number;
   participants: Participant[];
+  has_transcript?: boolean;
 }
 
 export interface Meeting extends MeetingListItem {

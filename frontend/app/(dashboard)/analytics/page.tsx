@@ -259,7 +259,7 @@ export default function AnalyticsPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] shadow-sm">
+                    <span className="whitespace-nowrap px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] shadow-sm">
                       {meeting.source.replace("_", " ")}
                     </span>
                   </td>

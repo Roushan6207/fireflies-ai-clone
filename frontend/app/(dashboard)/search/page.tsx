@@ -59,6 +59,9 @@ function SearchPageInner() {
         if (data.length === 0) {
           toast.info("No matches found");
         }
+        if (data.length === 0) {
+          toast.info("No matches found");
+        }
       setResults(data);
       saveRecentSearch(q);
       setRecentSearches(getRecentSearches());
@@ -129,7 +132,7 @@ function SearchPageInner() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="e.g., 'What did we decide about Q3 marketing?'"
               aria-label="Search across meetings, transcripts, and summaries"
-              className="w-full bg-transparent border-none py-4 sm:py-5 pl-3 sm:pl-4 pr-4 sm:pr-6 text-base sm:text-lg text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-0"
+              className="w-full bg-transparent border-none outline-none focus:ring-0 focus:outline-none !shadow-none py-4 sm:py-5 pl-3 sm:pl-4 pr-4 sm:pr-6 text-base sm:text-lg text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
             />
             <button
               type="submit"

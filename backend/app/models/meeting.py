@@ -75,6 +75,11 @@ class Meeting(Base):
     topics = relationship("Topic", secondary=MeetingTopic, back_populates="meetings")
 
     @property
+    def has_transcript(self) -> bool:
+        """Check if meeting has a transcript."""
+        return len(self.transcript_entries) > 0
+
+    @property
     def duration_formatted(self) -> str:
         """Return human-readable duration e.g. '45m 32s'."""
         minutes, seconds = divmod(self.duration_seconds, 60)

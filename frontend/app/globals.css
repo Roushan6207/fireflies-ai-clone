@@ -192,12 +192,10 @@ button { cursor: pointer; }
 }
 .page-shell {
   width: 100%;
-  max-width: 1440px;
-  margin: 0;
+  max-width: none;
 }
 .page-shell > .mx-auto {
-  margin-left: 0;
-  margin-right: 0;
+  max-width: none;
 }
 
 /* ── Glass Card ────────────────────────────────────────────────── */

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { DEFAULT_USER_NAME, DEFAULT_USER_EMAIL } from "@/lib/constants";
 
 type ToggleProps = { enabled: boolean; onChange: () => void; label: string; description: string };
 
@@ -106,14 +107,14 @@ export default function SettingsPage() {
           <label className="text-sm font-semibold text-[var(--text-primary)]">
             Display name
             <input
-              defaultValue="Alex Johnson"
+              defaultValue={DEFAULT_USER_NAME}
               className="mt-2 h-10 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-input)] px-3 text-sm font-normal outline-none transition focus:border-[var(--interactive-primary)] focus:ring-2 focus:ring-[var(--interactive-secondary)]"
             />
           </label>
           <label className="text-sm font-semibold text-[var(--text-primary)]">
             Email address
             <input
-              defaultValue="alex@company.com"
+              defaultValue={DEFAULT_USER_EMAIL}
               type="email"
               className="mt-2 h-10 w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-input)] px-3 text-sm font-normal outline-none transition focus:border-[var(--interactive-primary)] focus:ring-2 focus:ring-[var(--interactive-secondary)]"
             />
