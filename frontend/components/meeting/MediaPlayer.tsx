@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Play, Pause, Volume2, Maximize } from "lucide-react";
 
 interface MediaPlayerProps {
@@ -19,11 +19,14 @@ export function MediaPlayer({
   onPlayPause,
 }: MediaPlayerProps) {
   const progressRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   // Simulated playback since we don't have real audio files
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isPlaying) {
+      audioRef.current?.play().catch(() => {});
       interval = setInterval(() => {
         onTimeUpdate((prev: number) => {
           if (prev >= durationSeconds) {
@@ -33,6 +36,8 @@ export function MediaPlayer({
           return prev + 1;
         });
       }, 1000);
+    } else {
+      audioRef.current?.pause();
     }
     return () => clearInterval(interval);
   }, [isPlaying, durationSeconds, onTimeUpdate, onPlayPause]);
@@ -43,6 +48,20 @@ export function MediaPlayer({
     const percent = (e.clientX - rect.left) / rect.width;
     const newTime = Math.floor(percent * durationSeconds);
     onTimeUpdate(Math.max(0, Math.min(newTime, durationSeconds)));
+    if (audioRef.current) {
+      // rough sync of audio to our timeline (module duration of song)
+      audioRef.current.currentTime = newTime % (audioRef.current.duration || 1);
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      containerRef.current?.requestFullscreen().catch(err => {
+        console.error("Error attempting to enable fullscreen", err);
+      });
+    } else {
+      document.exitFullscreen();
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -58,7 +77,13 @@ export function MediaPlayer({
   const progressPercent = durationSeconds > 0 ? (currentTime / durationSeconds) * 100 : 0;
 
   return (
-    <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm hover:border-[var(--border-strong)] transition-all group">
+    <div ref={containerRef} className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm hover:border-[var(--border-strong)] transition-all group relative">
+      <audio 
+        ref={audioRef} 
+        src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" 
+        loop
+        className="hidden" 
+      />
       {/* Video/Audio dummy visualizer */}
       <div className="h-40 bg-gradient-to-b from-[var(--bg-elevated)] to-[var(--bg-base)] relative flex items-center justify-center overflow-hidden">
         <div className="flex gap-2 items-center h-16 z-10">
@@ -66,10 +91,8 @@ export function MediaPlayer({
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (
             <div
               key={i}
-              className="w-2.5 rounded-full bg-gradient-to-t from-[var(--color-brand-blue)] to-[var(--color-brand-pink)] opacity-90 shadow-[var(--shadow-brand)] transition-all duration-200 ease-in-out"
-              style={{
-                height: isPlaying ? `${Math.random() * 80 + 20}%` : "15%",
-              }}
+              className={`audio-bar w-2 sm:w-2.5 rounded-full bg-gradient-to-t from-[var(--color-brand-blue)] to-[var(--color-brand-pink)] opacity-90 shadow-[var(--shadow-brand)] ${isPlaying ? "playing" : ""}`}
+              style={{ height: isPlaying ? undefined : "15%" }}
             />
           ))}
         </div>
@@ -84,7 +107,17 @@ export function MediaPlayer({
         {/* Progress Bar */}
         <div
           ref={progressRef}
-          className="h-2 w-full bg-[var(--bg-elevated)] rounded-full cursor-pointer relative group flex items-center shadow-inner"
+          role="slider"
+          aria-valuemin={0}
+          aria-valuemax={durationSeconds}
+          aria-valuenow={currentTime}
+          aria-label="Seek meeting timeline"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") onTimeUpdate(Math.min(currentTime + 5, durationSeconds));
+            if (e.key === "ArrowLeft") onTimeUpdate(Math.max(currentTime - 5, 0));
+          }}
+          className="h-2 w-full bg-[var(--bg-elevated)] rounded-full cursor-pointer relative group flex items-center shadow-inner focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-primary)]"
           onClick={handleProgressClick}
         >
           <div
@@ -102,7 +135,8 @@ export function MediaPlayer({
           <div className="flex items-center gap-5">
             <button
               onClick={() => onPlayPause(!isPlaying)}
-              className="w-11 h-11 rounded-full gradient-bg text-white flex items-center justify-center hover:scale-105 transition-transform shadow-[var(--shadow-brand)] focus:outline-none"
+              aria-label={isPlaying ? "Pause" : "Play"}
+              className="w-11 h-11 rounded-full gradient-bg text-white flex items-center justify-center hover:scale-105 transition-transform shadow-[var(--shadow-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-card)] focus-visible:ring-[var(--interactive-primary)]"
             >
               {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 ml-1 fill-current" />}
             </button>
@@ -111,10 +145,10 @@ export function MediaPlayer({
             </div>
           </div>
           <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-            <button className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus:outline-none">
+            <button aria-label="Volume" className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-primary)]">
               <Volume2 className="w-4 h-4" />
             </button>
-            <button className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus:outline-none">
+            <button onClick={toggleFullscreen} aria-label="Fullscreen" className="p-2 hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--interactive-primary)]">
               <Maximize className="w-4 h-4" />
             </button>
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { MeetingWorkspace } from "@/components/meeting/MeetingWorkspace";
 
 export const metadata: Metadata = {
@@ -12,5 +13,8 @@ export default async function MeetingDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const resolvedParams = await params;
-  return <MeetingWorkspace meetingId={parseInt(resolvedParams.id)} />;
+  const id = parseInt(resolvedParams.id, 10);
+  if (isNaN(id)) notFound();
+  
+  return <MeetingWorkspace meetingId={id} />;
 }

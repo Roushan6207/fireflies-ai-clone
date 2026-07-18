@@ -54,9 +54,10 @@ interface SidebarNavItemProps {
   icon: string;
   badge?: string;
   isActive: boolean;
+  onNavigate?: () => void;
 }
 
-function SidebarNavItem({ label, href, icon, badge, isActive }: SidebarNavItemProps) {
+function SidebarNavItem({ label, href, icon, badge, isActive, onNavigate }: SidebarNavItemProps) {
   const Icon = ICON_MAP[icon] ?? Mic;
 
   return (
@@ -69,6 +70,7 @@ function SidebarNavItem({ label, href, icon, badge, isActive }: SidebarNavItemPr
           ? "bg-[var(--interactive-secondary)] text-[var(--text-primary)]" 
           : "text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)]"
       )}
+      onClick={onNavigate}
     >
       {/* Floating Active Indicator */}
       {isActive && (
@@ -95,7 +97,12 @@ function SidebarNavItem({ label, href, icon, badge, isActive }: SidebarNavItemPr
   );
 }
 
-export function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ isOpen = false, onNavigate }: SidebarProps) {
   const pathname = usePathname();
 
   const isActive = (href: string) => {
@@ -104,7 +111,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/95 backdrop-blur-xl" aria-label="Main navigation">
+    <aside className={cn("sidebar border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/95 backdrop-blur-xl", isOpen && "open")} aria-label="Main navigation">
       {/* ── Logo ────────────────────────────────────────────── */}
       <div className="flex items-center px-6 h-[72px]">
         <Logo showText size="sm" />
@@ -122,6 +129,7 @@ export function Sidebar() {
             key={item.href}
             {...item}
             isActive={isActive(item.href)}
+            onNavigate={onNavigate}
           />
         ))}
 
@@ -137,6 +145,7 @@ export function Sidebar() {
             key={item.href}
             {...item}
             isActive={isActive(item.href)}
+            onNavigate={onNavigate}
           />
         ))}
       </nav>

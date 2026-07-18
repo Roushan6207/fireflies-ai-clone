@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { Search } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { meetingsApi } from "@/lib/api";
 import type { MeetingListItem, MeetingFilters, SortOption, MeetingCreate, MeetingUpdate } from "@/types";
 import MeetingCard from "./MeetingCard";
-import { CreateMeetingModal, EditMeetingModal } from "./MeetingModals";
+import { CreateMeetingModal, EditMeetingModal, DeleteMeetingModal } from "./MeetingModals";
 
 export default function MeetingsList() {
   const [meetings, setMeetings] = useState<MeetingListItem[]>([]);
@@ -21,27 +21,30 @@ export default function MeetingsList() {
   // Modals state
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [meetingToEdit, setMeetingToEdit] = useState<MeetingListItem | null>(null);
+  const [meetingToDelete, setMeetingToDelete] = useState<MeetingListItem | null>(null);
 
   // Fetch logic
-  const fetchMeetings = async () => {
+  const fetchMeetings = useCallback(async () => {
     try {
       setLoading(true);
       const filters: MeetingFilters = { sort };
       if (q) filters.q = q;
       const data = await meetingsApi.list(filters);
       setMeetings(data);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to fetch meetings");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to fetch meetings";
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
-  };
+  }, [q, sort]);
 
   useEffect(() => {
     const timeout = setTimeout(fetchMeetings, 300);
     return () => clearTimeout(timeout);
-  }, [q, sort]);
+  }, [fetchMeetings]);
 
   // Handlers for edit/delete placeholders
   const handleEdit = (meeting: MeetingListItem) => {
@@ -54,8 +57,9 @@ export default function MeetingsList() {
       await meetingsApi.create(data);
       toast.success("Meeting created successfully");
       fetchMeetings(); // refresh list
-    } catch (err: any) {
-      toast.error(err.message || "Failed to create meeting");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to create meeting";
+      toast.error(msg);
       throw err;
     }
   };
@@ -65,21 +69,25 @@ export default function MeetingsList() {
       await meetingsApi.update(id, data);
       toast.success("Meeting updated successfully");
       fetchMeetings(); // refresh list
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update meeting");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to update meeting";
+      toast.error(msg);
       throw err;
     }
   };
 
-  const handleDelete = async (meetingId: number) => {
-    if (confirm("Are you sure you want to delete this meeting?")) {
-      try {
-        await meetingsApi.delete(meetingId);
-        setMeetings((prev) => prev.filter((m) => m.id !== meetingId));
-        toast.success("Meeting deleted");
-      } catch (err: any) {
-        toast.error("Failed to delete meeting");
-      }
+  const handleDeleteClick = (meeting: MeetingListItem) => {
+    setMeetingToDelete(meeting);
+    setDeleteOpen(true);
+  };
+
+  const handleConfirmDelete = async (meetingId: number) => {
+    try {
+      await meetingsApi.delete(meetingId);
+      setMeetings((prev) => prev.filter((m) => m.id !== meetingId));
+      toast.success("Meeting deleted");
+    } catch {
+      toast.error("Failed to delete meeting");
     }
   };
 
@@ -136,13 +144,13 @@ export default function MeetingsList() {
             ))}
           </div>
         ) : meetings.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-80 text-center space-y-5 glass-card border-dashed border-[var(--border-strong)] animate-scale-up">
+          <div className="flex flex-col items-center justify-center h-80 text-center space-y-5 glass-card bg-[var(--bg-elevated)] border-dashed border-[var(--border-strong)] animate-scale-up">
             <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[var(--color-brand-purple)]/20 to-[var(--color-brand-pink)]/20 flex items-center justify-center text-[var(--text-primary)] border border-[var(--border-brand)] shadow-inner">
               <Search className="w-7 h-7 opacity-80 text-[var(--color-brand-purple)]" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-[var(--text-primary)]">No meetings found</h3>
-              <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-[250px] mx-auto">Try adjusting your filters or search terms to find what you're looking for.</p>
+              <p className="text-sm text-[var(--text-secondary)] mt-2 max-w-[250px] mx-auto">Try adjusting your filters or search terms to find what you&apos;re looking for.</p>
             </div>
           </div>
         ) : (
@@ -152,7 +160,7 @@ export default function MeetingsList() {
                 key={m.id}
                 meeting={m}
                 onEdit={handleEdit}
-                onDelete={handleDelete}
+                onDelete={() => handleDeleteClick(m)}
               />
             ))}
           </div>
@@ -164,12 +172,17 @@ export default function MeetingsList() {
         onOpenChange={setCreateOpen}
         onSubmit={handleCreateSubmit}
       />
-
       <EditMeetingModal
         meeting={meetingToEdit}
         open={editOpen}
         onOpenChange={setEditOpen}
         onSubmit={handleEditSubmit}
+      />
+      <DeleteMeetingModal
+        meeting={meetingToDelete}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

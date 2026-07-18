@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { BarChart2, Clock, Users, CheckCircle2, TrendingUp, Mic } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { analyticsApi } from "@/lib/api";
+import type { MeetingListItem } from "@/types";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 
 const BarChart = dynamic(() => import("recharts").then(mod => mod.BarChart), { ssr: false });
@@ -17,12 +19,23 @@ const PieChart = dynamic(() => import("recharts").then(mod => mod.PieChart), { s
 const Pie = dynamic(() => import("recharts").then(mod => mod.Pie), { ssr: false });
 const Cell = dynamic(() => import("recharts").then(mod => mod.Cell), { ssr: false });
 
+interface GlobalAnalytics {
+  total_meetings: number;
+  total_duration_seconds: number;
+  average_duration_seconds: number;
+  total_participants: number;
+  action_items: {
+    total: number;
+    completed: number;
+  };
+}
+
 export default function AnalyticsPage() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<GlobalAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [recentMeetings, setRecentMeetings] = useState<any[]>([]);
+  const [recentMeetings, setRecentMeetings] = useState<MeetingListItem[]>([]);
 
   useEffect(() => {
     let mounted = true;
@@ -34,11 +47,12 @@ export default function AnalyticsPage() {
           import('@/lib/api').then(m => m.meetingsApi.list({ sort: 'recency' }))
         ]);
         if (mounted) {
-          setData(result);
+          setData(result as GlobalAnalytics);
           setRecentMeetings(meetingsList.slice(0, 5));
         }
-      } catch (err: any) {
-        if (mounted) setError(err.message || "Failed to load analytics");
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : "Failed to load analytics";
+        if (mounted) setError(errorMessage);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -77,7 +91,7 @@ export default function AnalyticsPage() {
     );
   }
 
-  const { total_meetings, total_duration_seconds, average_duration_seconds, total_participants, action_items } = data;
+  const { total_meetings, total_duration_seconds, total_participants, action_items } = data;
 
   const formatDuration = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -234,15 +248,15 @@ export default function AnalyticsPage() {
               </tr>
             </thead>
             <tbody>
-              {recentMeetings.map((meeting: any) => (
+              {recentMeetings.map((meeting: MeetingListItem) => (
                 <tr key={meeting.id} className="border-b border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] transition-all duration-200 group">
                   <td className="px-4 py-3.5 font-semibold text-[13px] text-[var(--text-primary)] group-hover:text-[var(--color-brand-purple)] transition-colors">
-                    <a href={`/meetings/${meeting.id}`} className="flex items-center gap-2">
+                    <Link href={`/meetings/${meeting.id}`} className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-[var(--color-brand-purple)]/20 to-[var(--color-brand-pink)]/20 flex items-center justify-center border border-[var(--border-brand)]">
                         <Mic className="w-3 h-3 text-[var(--color-brand-purple)]" />
                       </div>
                       {meeting.title}
-                    </a>
+                    </Link>
                   </td>
                   <td className="px-4 py-3.5">
                     <span className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md bg-[var(--bg-card)] border border-[var(--border-subtle)] text-[var(--text-secondary)] shadow-sm">

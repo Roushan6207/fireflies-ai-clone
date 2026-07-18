@@ -133,10 +133,16 @@ export function TranscriptPanel({ transcript, currentTime, onSeek }: TranscriptP
           );
         })}
 
-        {filteredTranscript.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12 text-[var(--text-muted)]">
+        {transcript.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12 text-[var(--text-muted)] h-full">
             <Search className="w-8 h-8 mb-3 opacity-20" />
-            <p className="text-sm font-medium">No matches found for "{searchQuery}"</p>
+            <p className="text-sm font-medium">No transcript available</p>
+            <p className="text-xs mt-1 opacity-70">Transcript is still generating or not available for this meeting.</p>
+          </div>
+        ) : filteredTranscript.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-12 text-[var(--text-muted)] h-full">
+            <Search className="w-8 h-8 mb-3 opacity-20" />
+            <p className="text-sm font-medium">No matches found for &quot;{searchQuery}&quot;</p>
             <p className="text-xs mt-1 opacity-70">Try a different keyword</p>
           </div>
         )}

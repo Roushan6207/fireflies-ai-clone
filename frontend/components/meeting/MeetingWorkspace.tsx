@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { ArrowLeft, Mic, Users, Sparkles } from "lucide-react";
@@ -20,7 +20,7 @@ interface MeetingWorkspaceProps {
 }
 
 export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
-  const { meeting, transcript, summary, setSummary, actionItems, loading, error } = useMeetingData(meetingId);
+  const { meeting, transcript, summary, setSummary, actionItems, loading } = useMeetingData(meetingId);
 
   // Player Sync State
   const [currentTime, setCurrentTime] = useState(0);
@@ -37,8 +37,9 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
       const newSummary = await summariesApi.generateSummary(meetingId);
       setSummary(newSummary);
       toast.success("AI Summary generated successfully!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to generate AI summary.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to generate AI summary.";
+      toast.error(msg);
     } finally {
       setGeneratingSummary(false);
     }
@@ -88,7 +89,7 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in w-full h-[calc(100vh-var(--navbar-height)-2rem)] flex flex-col">
+    <div className="space-y-6 animate-fade-in w-full min-h-[calc(100vh-var(--navbar-height)-2rem)] lg:h-[calc(100vh-var(--navbar-height)-2rem)] flex flex-col">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 shrink-0 px-2 py-2">
         <div className="flex items-center gap-4">
@@ -139,10 +140,10 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
       </div>
 
       {/* Main Workspace Layout - 3 Columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 lg:min-h-0">
         
         {/* Left Column: Transcript (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col h-full bg-[var(--bg-card)] rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden transition-all hover:border-[var(--border-strong)] relative">
+        <div className="lg:col-span-4 lg:order-1 flex flex-col h-[500px] lg:h-full bg-[var(--bg-card)] rounded-2xl border border-[var(--border-default)] shadow-sm overflow-hidden transition-all hover:border-[var(--border-strong)] relative">
           {transcript && transcript.length > 0 ? (
             <TranscriptPanel
               transcript={transcript}
@@ -163,7 +164,7 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
         </div>
 
         {/* Center Column: Player & Participants (5 cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
+        <div className="md:col-span-2 md:order-1 lg:col-span-5 lg:order-2 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
           <MediaPlayer
             durationSeconds={meeting.duration_seconds}
             currentTime={currentTime}
@@ -213,7 +214,7 @@ export function MeetingWorkspace({ meetingId }: MeetingWorkspaceProps) {
         </div>
 
         {/* Right Column: AI Analysis (3 cols) */}
-        <div className="lg:col-span-3 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
+        <div className="md:col-span-1 md:order-3 lg:col-span-3 lg:order-3 flex flex-col gap-6 h-full overflow-y-auto pr-2 custom-scrollbar">
           {summary ? (
             <SummaryPanel summary={summary} />
           ) : (

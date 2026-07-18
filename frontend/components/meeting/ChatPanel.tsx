@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { X, Send, Sparkles, User } from "lucide-react";
 import { chatApi } from "@/lib/api";
 
@@ -13,6 +13,15 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<{ role: "user" | "ai"; content: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,7 +35,8 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
     try {
       const response = await chatApi.askAi(meetingId, userMessage);
       setMessages((prev) => [...prev, { role: "ai", content: response.answer }]);
-    } catch (err) {
+    } catch (err: unknown) {
+      console.error(err);
       setMessages((prev) => [...prev, { role: "ai", content: "Sorry, I encountered an error while trying to answer that." }]);
     } finally {
       setLoading(false);
@@ -34,7 +44,7 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 w-[400px] max-w-[calc(100vw-3rem)] bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl flex flex-col z-[100] overflow-hidden shadow-[var(--shadow-modal)] animate-fade-up">
+    <div className="fixed bottom-6 right-6 w-[450px] max-w-[calc(100vw-3rem)] max-h-[calc(100vh-6rem)] bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-2xl flex flex-col z-[100] overflow-hidden shadow-[var(--shadow-modal)] animate-fade-up">
       {/* Header */}
       <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-elevated)] relative">
         <div className="absolute top-0 left-0 right-0 h-1 bg-[var(--gradient-brand)]" />
@@ -53,7 +63,7 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 h-[400px] overflow-y-auto p-5 space-y-5 custom-scrollbar bg-[var(--bg-base)]">
+      <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-5 custom-scrollbar bg-[var(--bg-base)]">
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-4 opacity-70">
             <div className="w-16 h-16 rounded-full bg-[var(--interactive-secondary)] flex items-center justify-center border border-[var(--border-brand)]">
@@ -61,7 +71,7 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
             </div>
             <div>
               <p className="text-sm font-semibold text-[var(--text-primary)]">Ask anything about this meeting</p>
-              <p className="text-[13px] text-[var(--text-muted)] mt-1">e.g., "What were the key decisions?"</p>
+              <p className="text-[13px] text-[var(--text-muted)] mt-1">e.g., &quot;What were the key decisions?&quot;</p>
             </div>
           </div>
         ) : (
@@ -70,7 +80,7 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm ${msg.role === "user" ? "bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]" : "bg-[var(--interactive-primary)] text-white"}`}>
                 {msg.role === "user" ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
               </div>
-              <div className={`p-3.5 rounded-2xl max-w-[80%] text-[14px] leading-relaxed shadow-sm ${msg.role === "user" ? "bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-tr-sm" : "bg-[var(--interactive-secondary)] border border-[var(--border-brand)] text-[var(--text-primary)] rounded-tl-sm"}`}>
+              <div className={`p-3.5 rounded-2xl max-w-[85%] text-[14px] leading-relaxed shadow-sm whitespace-pre-wrap ${msg.role === "user" ? "bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-tr-sm" : "bg-[var(--interactive-secondary)] border border-[var(--border-brand)] text-[var(--text-primary)] rounded-tl-sm"}`}>
                 {msg.content}
               </div>
             </div>
@@ -88,6 +98,7 @@ export function ChatPanel({ meetingId, onClose }: ChatPanelProps) {
             </div>
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
 
       {/* Input Area */}

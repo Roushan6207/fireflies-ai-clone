@@ -6,7 +6,7 @@ Business logic will be implemented in Phase 2.
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
-from sqlalchemy import or_, desc
+from sqlalchemy import or_, desc, cast, String
 
 from app.database import get_db
 from app.models.meeting import Meeting, MeetingParticipant, MeetingStatus
@@ -34,11 +34,34 @@ def list_meetings(
     )
 
     if q:
+        import re
+        from datetime import datetime
+        
         search_term = f"%{q}%"
+        date_search_term = search_term
+        
+        # Try to parse "17 jul" or "jul 17"
+        match = re.search(r"(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", q.lower())
+        if not match:
+            match = re.search(r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\s*(\d{1,2})", q.lower())
+            
+        if match:
+            try:
+                date_str = match.group(0)
+                if match.group(1).isdigit():
+                    d = datetime.strptime(date_str, "%d %b")
+                else:
+                    d = datetime.strptime(date_str, "%b %d")
+                date_search_term = f"%{d.month:02d}-{d.day:02d}%"
+            except Exception:
+                pass
+
         query = query.join(Meeting.participants, isouter=True).filter(
             or_(
                 Meeting.title.ilike(search_term),
                 MeetingParticipant.name.ilike(search_term),
+                cast(Meeting.date, String).ilike(date_search_term),
+                cast(Meeting.date, String).ilike(search_term),
             )
         ).distinct()
 
@@ -131,6 +154,24 @@ def create_meeting(payload: MeetingCreate, db: Session = Depends(get_db)):
     db.add(meeting)
     db.commit()
     db.refresh(meeting)
+
+    if payload.participants:
+        for p_name in payload.participants:
+            db.add(MeetingParticipant(meeting_id=meeting.id, name=p_name.strip(), is_host=False))
+        db.commit()
+        
+    if payload.transcript_text:
+        from app.models.transcript import TranscriptEntry
+        db.add(TranscriptEntry(
+            meeting_id=meeting.id,
+            speaker_name="Speaker",
+            start_time=0.0,
+            end_time=payload.duration_seconds,
+            text=payload.transcript_text,
+            sequence=1
+        ))
+        db.commit()
+        
     return get_meeting(meeting.id, db)
 
 
@@ -142,6 +183,13 @@ def update_meeting(meeting_id: int, payload: MeetingUpdate, db: Session = Depend
         raise HTTPException(status_code=404, detail="Meeting not found")
 
     update_data = payload.model_dump(exclude_unset=True)
+    if "participants" in update_data:
+        participants = update_data.pop("participants")
+        db.query(MeetingParticipant).filter(MeetingParticipant.meeting_id == meeting.id).delete()
+        if participants:
+            for p_name in participants:
+                db.add(MeetingParticipant(meeting_id=meeting.id, name=p_name.strip(), is_host=False))
+
     for key, value in update_data.items():
         setattr(meeting, key, value)
     

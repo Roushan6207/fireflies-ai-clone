@@ -77,6 +77,8 @@ export interface MeetingCreate {
   duration_seconds: number;
   source: MeetingSource;
   host_id: number;
+  participants?: string[];
+  transcript_text?: string;
 }
 
 export interface MeetingUpdate {
@@ -85,6 +87,7 @@ export interface MeetingUpdate {
   duration_seconds?: number;
   source?: MeetingSource;
   status?: MeetingStatus;
+  participants?: string[];
 }
 
 export interface ActionItemCreate {

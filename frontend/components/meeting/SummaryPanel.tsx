@@ -42,7 +42,21 @@ function SummarySection({ title, icon, children, defaultExpanded = true, colorCl
 }
 
 export function SummaryPanel({ summary }: { summary: Summary }) {
-  if (!summary) return null;
+  if (!summary) return (
+    <div className="glass-card flex flex-col h-full bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm">
+      <div className="p-4 border-b border-[var(--border-subtle)] flex items-center gap-2 bg-[var(--surface-sunken)]">
+        <div className="w-6 h-6 rounded-md bg-[var(--interactive-secondary)] flex items-center justify-center border border-[var(--border-brand)]">
+          <Sparkles className="w-3.5 h-3.5 text-[var(--color-brand-purple)] opacity-50" />
+        </div>
+        <h3 className="font-bold text-[var(--text-primary)] text-[14px]">AI Intelligence</h3>
+      </div>
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-[var(--text-muted)] min-h-[200px]">
+        <Sparkles className="w-8 h-8 mb-3 opacity-20" />
+        <p className="text-sm font-medium">Summary generation pending</p>
+        <p className="text-xs mt-1 opacity-70">AI is processing the transcript to generate insights.</p>
+      </div>
+    </div>
+  );
 
   return (
     <div className="glass-card flex flex-col overflow-hidden bg-[var(--bg-card)] border border-[var(--border-default)] rounded-2xl shadow-sm hover:border-[var(--border-strong)] transition-all">
@@ -53,7 +67,7 @@ export function SummaryPanel({ summary }: { summary: Summary }) {
         <h3 className="font-bold text-[var(--text-primary)] text-[14px]">AI Intelligence</h3>
       </div>
       
-      <div className="p-4 space-y-4">
+      <div className="p-4 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
         {/* Overview */}
         <SummarySection 
           title="Overview" 

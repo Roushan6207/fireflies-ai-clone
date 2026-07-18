@@ -38,10 +38,11 @@ export function useMeetingData(meetingId: number) {
         setTranscript(tData);
         setSummary(sData);
         setActionItems(aData);
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (mounted) {
-          setError(err.message || "Failed to load meeting details");
-          toast.error(err.message || "Failed to load meeting details");
+          const msg = err instanceof Error ? err.message : "Failed to load meeting details";
+          setError(msg);
+          toast.error(msg);
         }
       } finally {
         if (mounted) setLoading(false);

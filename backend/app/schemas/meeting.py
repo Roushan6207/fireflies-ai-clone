@@ -24,6 +24,8 @@ class MeetingBase(BaseModel):
 
 class MeetingCreate(MeetingBase):
     host_id: int
+    transcript_text: Optional[str] = None
+    participants: Optional[list[str]] = None
 
 
 class MeetingUpdate(BaseModel):
@@ -32,6 +34,7 @@ class MeetingUpdate(BaseModel):
     duration_seconds: Optional[int] = None
     source: Optional[MeetingSource] = None
     status: Optional[MeetingStatus] = None
+    participants: Optional[list[str]] = None
 
 
 class MeetingListItem(BaseModel):

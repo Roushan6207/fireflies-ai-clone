@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CheckSquare, Square, Trash2, Plus, Edit2, X, Check } from "lucide-react";
+import { CheckSquare, Trash2, Plus, Edit2, X, Check } from "lucide-react";
 import { toast } from "sonner";
 import type { ActionItem, ActionItemCreate, ActionItemUpdateText } from "@/types";
 import { summariesApi } from "@/lib/api";
@@ -16,7 +16,8 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
   
   // Sync state when initialItems load asynchronously
   useEffect(() => {
-    setItems(initialItems);
+    const timer = setTimeout(() => setItems(initialItems), 0);
+    return () => clearTimeout(timer);
   }, [initialItems]);
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -31,7 +32,8 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
     try {
       const updated = await summariesApi.toggleActionItem(meetingId, item.id, !item.is_completed);
       setItems((prev) => prev.map((i) => (i.id === item.id ? updated : i)));
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(err);
       toast.error("Failed to update status");
     }
   };
@@ -41,7 +43,8 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
       await summariesApi.deleteActionItem(meetingId, id);
       setItems((prev) => prev.filter((i) => i.id !== id));
       toast.success("Action item deleted");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(err);
       toast.error("Failed to delete item");
     }
   };
@@ -63,7 +66,8 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
       setNewTaskAssignee("");
       setIsAdding(false);
       toast.success("Added action item");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(err);
       toast.error("Failed to add action item");
     }
   };
@@ -88,7 +92,8 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
       setItems((prev) => prev.map((i) => (i.id === id ? updated : i)));
       setEditingId(null);
       toast.success("Action item updated");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      console.error(err);
       toast.error("Failed to update action item");
     }
   };
@@ -111,7 +116,7 @@ export function ActionItemsPanel({ meetingId, initialItems }: ActionItemsPanelPr
         </button>
       </div>
 
-      <div className="p-4 space-y-3">
+      <div className="p-4 space-y-3 flex-1 overflow-y-auto custom-scrollbar">
         {items.map((item) => (
           <div
             key={item.id}

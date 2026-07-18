@@ -38,13 +38,13 @@ apiClient.interceptors.response.use(
     let message = "An unknown error occurred";
     
     if (error.response?.data) {
-      const data = error.response.data as any;
+      const data = error.response.data as Record<string, unknown>;
       if (typeof data.detail === "string") {
         message = data.detail;
       } else if (Array.isArray(data.detail)) {
         // Handle FastAPI validation error arrays
-        message = data.detail.map((err: any) => `${err.loc?.join('.')} ${err.msg}`).join(", ");
-      } else if (data.message) {
+        message = data.detail.map((err: { loc?: string[]; msg?: string }) => `${err.loc?.join('.')} ${err.msg}`).join(", ");
+      } else if (typeof data.message === "string") {
         message = data.message;
       } else {
         message = JSON.stringify(data);
@@ -214,8 +214,8 @@ export const searchApi = {
 // ---------------------------------------------------------------------------
 
 export const analyticsApi = {
-  getGlobal: async (): Promise<any> => {
-    const { data } = await apiClient.get<any>("/analytics/global");
+  getGlobal: async (): Promise<unknown> => {
+    const { data } = await apiClient.get<unknown>("/analytics/global");
     return data;
   }
 };
