@@ -173,18 +173,18 @@ ALLOWED_ORIGINS=https://your-frontend.vercel.app
 
 ---
 
-## ✅ Assumptions
+## 💭 Assumptions
 
-1. Authentication is mocked — the app assumes a default logged-in user (Alex Johnson)
-2. Real audio transcription is out of scope — transcript data is seeded/mocked
-3. Real-time bot joining calls is a "Coming Soon" placeholder
-4. SQLite is used for local development; for production, PostgreSQL would be preferred
+1. Authentication is mocked — the app assumes a default logged-in user (Roushan Kumar).
+2. Real audio transcription is out of scope — transcript data is seeded/mocked.
+3. Real-time bot joining calls is a "Coming Soon" placeholder.
+4. SQLite is used for local development and demo purposes.
 
 ---
 
-## 📝 Phase Completion
+## 📌 Phase Completion
 
 - [x] Phase 1: Architecture, Foundation, Database, Layout, Seed Data
-- [ ] Phase 2: Meetings Library, Meeting Detail, Transcript View, Search
-- [ ] Phase 3: AI Summaries (Groq), Action Items, Export
-- [ ] Phase 4: Polish, Deployment, Testing
+- [x] Phase 2: Meetings Library, Meeting Detail, Transcript View, Search
+- [x] Phase 3: AI Summaries (Groq), Action Items, Export
+- [x] Phase 4: Polish, Deployment, Testing
